@@ -291,7 +291,7 @@
 
       <div class="form-grid">
         <div class="field">
-          <label for="jurisdiction">Jurisdiction / Law</label>
+          <label for="jurisdiction" id="jurisdiction-label">Jurisdiction / Law</label>
           <select id="jurisdiction">
             <option value="uk_eu">UK GDPR (DPA 2018) &amp; EU GDPR</option>
             <option value="eu">EU / EEA GDPR (Reg. 2016/679)</option>
@@ -311,6 +311,7 @@
             <option value="erasure">Right to be Forgotten / Takedown Only</option>
             <option value="escalate">Non-Compliance Appeal &amp; Regulator Escalation</option>
             <option value="training">Non-User / Training Data Request (Non-User Privacy Policy)</option>
+            <option value="health">Washington MHMDA Consumer Health Data Request (RCW 19.373)</option>
           </select>
         </div>
         <div class="field">
@@ -367,6 +368,21 @@
         <div class="field">
           <label for="td-data">The personal data concerned (optional)</label>
           <input id="td-data" type="text" placeholder="[DESCRIBE THE PERSONAL DATA CONCERNED]" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="form-grid" id="health-fields" hidden>
+        <div class="field">
+          <label for="hd-app">Connected health app / device / integration (optional)</label>
+          <input id="hd-app" type="text" placeholder="[APP, DEVICE, OR INTEGRATION - OR DELETE LINE]" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="hd-data">Consumer health data categories concerned (optional)</label>
+          <input id="hd-data" type="text" placeholder="[CATEGORIES OF CONSUMER HEALTH DATA CONCERNED - OR 'ALL']" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="hd-context">Conversation, date, or other locating details (optional)</label>
+          <input id="hd-context" type="text" placeholder="[CONVERSATION / DATE / DETAILS HELPING LOCATE THE DATA]" autocomplete="off" />
         </div>
       </div>
 
@@ -435,6 +451,11 @@
             <td><strong>Published Retention Periods</strong></td>
             <td>EU/UK GDPR Arts. 13(2)(a), 14(2)(a) &amp; 15</td>
             <td>Names the periods Anthropic publishes ("How long do you store my data?", July 1, 2026): 30 days for deleted conversations, up to 5 years de-identified in training pipelines, up to 2 years for flagged inputs and outputs, up to 7 years for trust and safety classification scores, 5 years for Feedback. Asks which apply to your data and when each ends.</td>
+          </tr>
+          <tr>
+            <td><strong>Washington MHMDA Consumer Health Data</strong></td>
+            <td>RCW 19.373.020–.040, .070 &amp; .090; Anthropic Consumer Health Data Privacy Policy §§ 1–4 (effective Jan 12, 2026)</td>
+            <td>Confirm/access plus the list of third parties and affiliates with contact details; withdraw consent; delete including backups (delay max six months) with notice to recipients; policy disclosures; 45-day response (one 45-day extension), free twice annually, an appeal answered in writing within 45 days, Washington Attorney General enforcement.</td>
           </tr>
           <tr>
             <td><strong>Statutory Deadlines, Appeals &amp; Escalation</strong></td>
@@ -611,6 +632,21 @@
       }
     };
 
+    const HEALTH_JURISDICTION = {
+      label: "Washington My Health My Data Act (RCW 19.373) & Anthropic Consumer Health Data Privacy Policy (effective Jan 12, 2026)",
+      shortTag: "Washington MHMDA",
+      to: "privacy@anthropic.com",
+      cc: "dpo@anthropic.com",
+      controllerHtml: "<strong>Anthropic, PBC</strong><br/>548 Market St, PMB 90375, San Francisco, CA 94104, USA",
+      controllerLines: "  - Anthropic, PBC, 548 Market Street, PMB 90375, San Francisco, CA 94104, United States",
+      deadlineDays: 45,
+      deadlineLabel: "45 days (RCW 19.373.040(1)(g); one 45-day extension with notice)",
+      deadlineNote: "MHMDA: free up to twice annually; an appeal must be answered in writing within 45 days of receipt; enforced by the Washington Attorney General (RCW 19.373.090).",
+      regulator: "Washington State Attorney General (RCW 19.373.090)",
+      deadlineClause: "Under RCW 19.373.040(1)(g), you must comply without undue delay and in any event within forty-five (45) days of receipt of this request",
+      escalationClause: "appeal under RCW 19.373.040(1)(h) and, after that appeal, file a complaint with the Washington State Attorney General under the Consumer Protection Act, chapter 19.86 RCW (RCW 19.373.090)"
+    };
+
     const els = {
       jurisdiction: document.getElementById("jurisdiction"),
       mode: document.getElementById("mode"),
@@ -633,8 +669,13 @@
       tdPrompt: document.getElementById("td-prompt"),
       tdResponse: document.getElementById("td-response"),
       tdData: document.getElementById("td-data"),
+      hdApp: document.getElementById("hd-app"),
+      hdData: document.getElementById("hd-data"),
+      hdContext: document.getElementById("hd-context"),
       trainingFields: document.getElementById("training-fields"),
-      primaryEmailLabel: document.getElementById("primary-email-label")
+      healthFields: document.getElementById("health-fields"),
+      primaryEmailLabel: document.getElementById("primary-email-label"),
+      jurisdictionLabel: document.getElementById("jurisdiction-label")
     };
 
     function addDaysISO(iso, days, jurisdiction) {
@@ -735,9 +776,71 @@ Verified Reply Address: ${reply}`;
       };
     }
 
+    // Washington My Health My Data Act (RCW 19.373) request. Sources: RCW
+    // 19.373.010, .020, .030, .040, .070 and .090; Anthropic's Consumer Health
+    // Data Privacy Policy (effective January 12, 2026), Sections 1-4.
+    function buildHealthNotice(j, { name, primary, extra, reply, dateStr, dueStr }) {
+      const app = valOr(els.hdApp, "[APP, DEVICE, OR INTEGRATION - OR DELETE LINE]");
+      const data = valOr(els.hdData, "[CATEGORIES OF CONSUMER HEALTH DATA CONCERNED - OR 'ALL']");
+      const context = valOr(els.hdContext, "[CONVERSATION / DATE / DETAILS HELPING LOCATE THE DATA]");
+      const body = `To: Anthropic Privacy Team (${j.to})
+CC: Data Protection Officer (${j.cc})
+Controller: ${j.controllerLines.trim().replace(/^-\s*/, "")}
+
+Date: ${dateStr}
+From: ${name} <${primary}>
+
+Dear Privacy Team and Data Protection Officer,
+
+I am a Washington consumer submitting a request under the Washington My Health My Data Act, chapter 19.373 RCW (MHMDA), and Anthropic's Consumer Health Data Privacy Policy (effective January 12, 2026). This request concerns "consumer health data" about me as defined in RCW 19.373.010(8), including data I provided directly to Claude.ai or through an integration between Claude.ai and a third-party health application or device.
+
+1. CONSUMER & VERIFICATION DETAILS
+  - Full Name: ${name}
+  - State of Residence: Washington (or consumer health data collected in Washington)
+  - Primary Account Email: ${primary}
+  - Additional Associated Emails (if any): ${extra}
+  - Connected health app / device / integration: ${app}
+  - Consumer health data concerned: ${data}
+  - Conversation / date / other locating details: ${context}
+  - Verified Reply & Delivery Email: ${reply}
+
+2. RIGHTS EXERCISED UNDER RCW 19.373.040
+  1. RIGHT TO CONFIRM & ACCESS (RCW 19.373.040(1)(a)): Confirm whether Anthropic, PBC is collecting, sharing, or selling consumer health data concerning me, and provide access to that data, including a list of all third parties and affiliates with whom Anthropic has shared or sold my consumer health data and an active email address or other online mechanism I can use to contact each of them.
+  2. RIGHT TO WITHDRAW CONSENT (RCW 19.373.040(1)(b)): Withdraw any consent I have given to Anthropic's collection and sharing of my consumer health data, including any consent tied to a connected third-party health integration. Please confirm when that withdrawal takes effect and whether I must also disconnect the integration in Settings.
+  3. RIGHT TO DELETE (RCW 19.373.040(1)(c)): Delete all consumer health data concerning me from Anthropic's records, including from all parts of its network and its archived or backup systems. If deletion from archived or backup systems is delayed to enable restoration, the delay may not exceed six months from authentication of this deletion request (RCW 19.373.040(1)(c)(iii)). Please notify all affiliates, processors, contractors, and other third parties with whom Anthropic has shared my consumer health data of this deletion request, and confirm those notifications in writing.
+
+3. CONSUMER HEALTH DATA PRIVACY POLICY DISCLOSURES (RCW 19.373.020)
+Please provide in writing:
+  (a) the categories of consumer health data collected about me and the purpose for which each is collected, including how it is used;
+  (b) the categories of sources from which my consumer health data is collected;
+  (c) the categories of consumer health data that Anthropic shares (or sells), and a list of the categories of third parties and specific affiliates with whom it shares or has shared my consumer health data;
+  (d) whether Anthropic has sold my consumer health data, and if so, the valid authorization relied upon (RCW 19.373.070), and confirmation that Anthropic has not collected, used, or shared additional categories of consumer health data or additional purposes beyond those disclosed without my affirmative consent (RCW 19.373.020(1)(c)-(d));
+  (e) the retention period for each category, or the criteria used to determine it.
+
+4. TIMELINE, AUTHENTICATION, NON-DISCRIMINATION & APPEAL (RCW 19.373.040)
+  - ${j.deadlineClause} (target deadline: ${dueStr}). If you extend the response period once by up to forty-five (45) additional days because of complexity or the number of my requests, you must inform me of the extension within the initial 45-day period together with the reason (RCW 19.373.040(1)(g)).
+  - Information provided in response to this request is free of charge up to twice annually per consumer unless the request is manifestly unfounded, excessive, or repetitive; you bear the burden of demonstrating that (RCW 19.373.040(1)(f)). You may not require me to create a new account to exercise these rights (RCW 19.373.040(1)(d)), and you may not discriminate against me for exercising them (RCW 19.373.030(1)(d)).
+  - If you refuse to take action on any part of this request, please provide written reasons and the conspicuously available appeal process. You must inform me in writing within forty-five (45) days of receipt of an appeal of any action taken or not taken, including written reasons. If the appeal is denied, please also provide the online mechanism or other method through which I may contact the Washington State Attorney General to submit a complaint (RCW 19.373.040(1)(h)).
+  - Please acknowledge receipt with a case/reference number.
+
+5. ENFORCEMENT
+MHMDA violations are enforceable by the Washington State Attorney General under the Consumer Protection Act, chapter 19.86 RCW (RCW 19.373.090). If this request is not fully answered within the applicable period or is refused without a lawful basis, I reserve the right to ${j.escalationClause}.
+
+Yours faithfully,
+
+${name}
+Sent from: ${primary}
+Verified Reply Address: ${reply}`;
+      return {
+        subject: `FORMAL ${j.shortTag} CONSUMER HEALTH DATA REQUEST: Confirm, Access, Delete & Withdraw Consent - ${name} (${primary})`,
+        body, to: j.to, cc: j.cc
+      };
+    }
+
     function buildNotice() {
-      const j = JURISDICTIONS[els.jurisdiction.value];
       const mode = els.mode.value;
+      const health = mode === "health";
+      const j = health ? HEALTH_JURISDICTION : JURISDICTIONS[els.jurisdiction.value];
       const scope = els.scope.value;
 
       const name = valOr(els.fullName, "[YOUR FULL NAME]");
@@ -746,13 +849,14 @@ Verified Reply Address: ${reply}`;
       const handles = valOr(els.handles, "[USERNAMES / HANDLES / ORG IDS — OR 'None']");
       const reply = els.replyEmail.value.trim() || (els.primaryEmail.value.trim() || "[VERIFIED REPLY EMAIL ADDRESS]");
       const dateStr = els.reqDate.value || "[YYYY-MM-DD]";
-      const dueStr = els.reqDate.value ? addDaysISO(els.reqDate.value, j.deadlineDays, els.jurisdiction.value) : `[DATE + ${j.deadlineLabel}]`;
+      const dueStr = els.reqDate.value ? addDaysISO(els.reqDate.value, j.deadlineDays, health ? "us" : els.jurisdiction.value) : `[DATE + ${j.deadlineLabel}]`;
 
       els.metaRecipients.innerHTML = `<strong>To:</strong> ${j.to}<br/><strong>CC:</strong> ${j.cc}`;
       els.metaController.innerHTML = j.controllerHtml;
       els.metaDeadline.innerHTML = `${j.deadlineLabel}<br/>Target: <strong>${dueStr}</strong>${j.deadlineNote ? "<br/>" + j.deadlineNote : ""}`;
       els.metaRegulator.textContent = j.regulator;
 
+      if (health) return buildHealthNotice(j, { name, primary, extra, reply, dateStr, dueStr });
       if (mode === "training") return buildTrainingNotice(j, { name, primary, reply, dateStr, dueStr });
 
       const scopeText = {
@@ -904,7 +1008,11 @@ ${commercialClause}${sequencingBlock}${accessBlock}${objectBlock}${erasureBlock}
 
     function update() {
       const training = els.mode.value === "training";
+      const health = els.mode.value === "health";
       els.trainingFields.hidden = !training;
+      els.healthFields.hidden = !health;
+      // The health request type is fixed to Washington MHMDA; say so next to the selector it ignores.
+      els.jurisdictionLabel.textContent = health ? "Jurisdiction / Law (fixed to Washington MHMDA for this request type)" : "Jurisdiction / Law";
       els.primaryEmailLabel.textContent = training ? "Your email address (optional)" : "Primary Account Email (optional)";
       els.primaryEmail.placeholder = training ? "[YOUR EMAIL ADDRESS]" : "[PRIMARY EMAIL ADDRESS]";
       const { subject, body, to, cc } = buildNotice();
@@ -931,7 +1039,7 @@ ${commercialClause}${sequencingBlock}${accessBlock}${objectBlock}${erasureBlock}
       setTimeout(() => { els.toast.textContent = ""; }, 2000);
     }
 
-    ["jurisdiction", "mode", "scope", "fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate", "tdUrls", "tdPrompt", "tdResponse", "tdData"].forEach(k => {
+    ["jurisdiction", "mode", "scope", "fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate", "tdUrls", "tdPrompt", "tdResponse", "tdData", "hdApp", "hdData", "hdContext"].forEach(k => {
       els[k].addEventListener("input", update);
       els[k].addEventListener("change", update);
     });
@@ -944,14 +1052,14 @@ ${commercialClause}${sequencingBlock}${accessBlock}${objectBlock}${erasureBlock}
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `anthropic-privacy-request-${els.jurisdiction.value}-${els.mode.value}.txt`;
+      a.download = `anthropic-privacy-request-${els.mode.value === "health" ? "us-wa" : els.jurisdiction.value}-${els.mode.value}.txt`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 0);
     });
     document.getElementById("reset-btn").addEventListener("click", () => {
-      ["fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate", "tdUrls", "tdPrompt", "tdResponse", "tdData"].forEach(k => { els[k].value = ""; });
+      ["fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate", "tdUrls", "tdPrompt", "tdResponse", "tdData", "hdApp", "hdData", "hdContext"].forEach(k => { els[k].value = ""; });
       update();
     });
 

@@ -29,7 +29,8 @@ function createHarness() {
     "handles", "reply-email", "req-date", "meta-recipients", "meta-controller",
     "meta-deadline", "meta-regulator", "subject-text", "body-text", "mailto-link",
     "toast", "copy-subject", "copy-body", "download-txt", "reset-btn", "export-root",
-    "training-fields", "td-urls", "td-prompt", "td-response", "td-data", "primary-email-label"
+    "training-fields", "td-urls", "td-prompt", "td-response", "td-data", "primary-email-label",
+    "health-fields", "hd-app", "hd-data", "hd-context", "jurisdiction-label"
   ];
   const elements = Object.fromEntries(ids.map(id => [id, makeElement()]));
   // Expose the camelCase keys the generator uses internally as aliases.
@@ -193,7 +194,7 @@ test("fixed-day jurisdictions add their statutory day count", () => {
 test("every jurisdiction, mode and scope renders a complete notice", () => {
   const h = createHarness();
   const jurisdictions = ["uk_eu", "eu", "us", "ch", "br", "kr", "au", "ca"];
-  const modes = ["full", "dsar", "erasure", "escalate", "training"];
+  const modes = ["full", "dsar", "erasure", "escalate", "training", "health"];
   const scopes = ["both", "consumer", "commercial", "nonuser"];
 
   for (const jurisdiction of jurisdictions) {
@@ -367,6 +368,126 @@ test("the escalation example uses the Privacy Policy's category name", () => {
   const body = h.elements["body-text"].textContent;
   assert.match(body, /Verification Data/);
   assert.doesNotMatch(body, /KYC/);
+});
+
+test("the Washington MHMDA request exercises consumer health data rights", () => {
+  const h = createHarness();
+  h.elements.jurisdiction.value = "uk_eu";
+  h.elements.mode.value = "health";
+  h.elements.reqDate.value = "2026-06-15";
+  h.sandbox.update();
+  const blank = h.elements["body-text"].textContent;
+
+  assert.match(blank, /Washington My Health My Data Act, chapter 19\.373 RCW \(MHMDA\)/);
+  assert.match(blank, /Consumer Health Data Privacy Policy \(effective January 12, 2026\)/);
+  assert.match(blank, /RCW 19\.373\.010\(8\)/);
+  assert.match(blank, /RCW 19\.373\.040\(1\)\(a\)/);
+  assert.match(blank, /active email address or other online mechanism/);
+  assert.match(blank, /RCW 19\.373\.040\(1\)\(b\)/);
+  assert.match(blank, /RCW 19\.373\.040\(1\)\(c\)/);
+  assert.match(blank, /six months/);
+  assert.match(blank, /notify all affiliates, processors, contractors/);
+  assert.match(blank, /RCW 19\.373\.020/);
+  assert.match(blank, /RCW 19\.373\.070/);
+  assert.match(blank, /forty-five \(45\) days/);
+  assert.match(blank, /forty-five \(45\) additional days/);
+  assert.match(blank, /free of charge up to twice annually/);
+  assert.match(blank, /forty-five \(45\) days of receipt of an appeal/);
+  assert.match(blank, /Washington State Attorney General/);
+  assert.match(blank, /RCW 19\.373\.090/);
+
+  assert.match(h.elements["meta-deadline"].innerHTML, /2026-07-30/);
+  assert.match(h.elements["meta-controller"].innerHTML, /Anthropic, PBC/);
+  assert.doesNotMatch(h.elements["meta-controller"].innerHTML, /Anthropic Ireland/);
+  assert.match(h.elements["subject-text"].textContent, /Washington MHMDA CONSUMER HEALTH DATA REQUEST/);
+
+  for (const placeholder of [
+    "[APP, DEVICE, OR INTEGRATION",
+    "[CATEGORIES OF CONSUMER HEALTH DATA CONCERNED",
+    "[CONVERSATION / DATE / DETAILS"
+  ]) {
+    assert.ok(blank.includes(placeholder), `the blank health form keeps ${placeholder}`);
+  }
+
+  h.elements.jurisdiction.value = "us";
+  h.elements["hd-app"].value = "Oura Ring integration";
+  h.elements["hd-data"].value = "Sleep and heart-rate data";
+  h.elements["hd-context"].value = "Conversation on 2026-06-01";
+  h.elements["full-name"].value = "Ada Example";
+  h.elements["primary-email"].value = "ada@example.test";
+  h.sandbox.update();
+  const filled = h.elements["body-text"].textContent;
+  for (const value of [
+    "Oura Ring integration",
+    "Sleep and heart-rate data",
+    "Conversation on 2026-06-01",
+    "Ada Example",
+    "ada@example.test"
+  ]) {
+    assert.ok(filled.includes(value), `the filled health form carries ${value}`);
+  }
+
+  const template = readFileSync(path.join(root, "templates/us-wa-mhmda-health-data-request.md"), "utf8");
+  for (const needle of [
+    "RCW 19.373.040(1)(a)",
+    "RCW 19.373.040(1)(c)(iii)",
+    "RCW 19.373.020(1)(c)",
+    "RCW 19.373.070",
+    "RCW 19.373.090",
+    "Consumer Health Data Privacy Policy"
+  ]) {
+    assert.ok(template.includes(needle), `template missing ${needle}`);
+  }
+});
+
+test("the health-only fields follow the request type and reset with the rest", () => {
+  const h = createHarness();
+  h.elements.mode.value = "health";
+  h.elements["hd-app"].value = "Oura Ring";
+  h.sandbox.update();
+  assert.equal(h.elements["health-fields"].hidden, false);
+  assert.equal(h.elements["training-fields"].hidden, true);
+  assert.equal(h.elements["primary-email-label"].textContent, "Primary Account Email (optional)");
+
+  h.elements.mode.value = "training";
+  h.sandbox.update();
+  assert.equal(h.elements["health-fields"].hidden, true);
+  assert.equal(h.elements["training-fields"].hidden, false);
+
+  h.elements.mode.value = "full";
+  h.sandbox.update();
+  assert.equal(h.elements["health-fields"].hidden, true);
+  assert.equal(h.elements["training-fields"].hidden, true);
+
+  h.elements.mode.value = "health";
+  h.sandbox.update();
+  h.elements["hd-app"].value = "Oura Ring";
+  h.elements["reset-btn"].listeners.click();
+  assert.equal(h.elements["hd-app"].value, "");
+  assert.ok(h.elements["body-text"].textContent.includes("[APP, DEVICE, OR INTEGRATION"));
+
+  h.elements["download-txt"].listeners.click();
+  assert.equal(h.downloads.at(-1).download, "anthropic-privacy-request-us-wa-health.txt");
+});
+
+test("the MHMDA guidance states the appeal timing as the statute does", () => {
+  const h = createHarness();
+  h.elements.mode.value = "health";
+  h.elements.reqDate.value = "2026-06-15";
+  h.sandbox.update();
+  const card = h.elements["meta-deadline"].innerHTML;
+  // RCW 19.373.040(1)(h): the consumer may appeal within a reasonable period;
+  // the 45 days is the regulated entity's time to answer the appeal.
+  assert.match(card, /an appeal must be answered in writing within 45 days of receipt/);
+  assert.doesNotMatch(card, /appeal within 45 days/);
+  assert.match(h.elements["body-text"].textContent, /in writing within forty-five \(45\) days of receipt of an appeal/);
+  assert.equal(
+    h.elements["jurisdiction-label"].textContent,
+    "Jurisdiction / Law (fixed to Washington MHMDA for this request type)"
+  );
+  h.elements.mode.value = "full";
+  h.sandbox.update();
+  assert.equal(h.elements["jurisdiction-label"].textContent, "Jurisdiction / Law");
 });
 
 test("the non-user training request collects what Anthropic's article asks for", () => {
