@@ -30,7 +30,11 @@ Verified directly against [Anthropic's Privacy Policy](https://www.anthropic.com
 
 - **Privacy Center:** https://privacy.claude.com
 - **Appeals of Denied Requests:** Email `privacy@anthropic.com` (explicitly provided in Section 4 of Anthropic's Privacy Policy)
-- **Named Identity Verification Sub-processor:** Persona (`privacy@withpersona.com`) — referenced in Anthropic's Privacy Policy for Article 19 third-party erasure notification.
+- **Named verification recipient:** Persona (`privacy@withpersona.com`) — listed in Section 11 (Republic of Korea Supplemental Disclosures) of Anthropic's Privacy Policy as the overseas recipient of identity-verification data (name, birthdate, sex, native-foreigner-code, DI), alongside delegatees **Korea Credit Bureau** (fraud and abuse detection and identity verification) and **Kim & Chang** (domestic-representative duties).
+- **Non-User Privacy Policy** (effective July 8, 2026): https://anthropic.com/legal/non-user-privacy-policy — governs personal data used to train Claude and obtained from third-party or public sources.
+- **Requests about training data:** https://privacy.claude.com/en/articles/15865314-privacy-rights-requests-relating-to-anthropic-s-training-data (linked from Non-User Privacy Policy Section 5).
+- **Consumer Health Data Privacy Policy** (applies if you connect third-party health apps): https://anthropic.com/legal/consumer-health-data-privacy-policy
+- **Subprocessor list:** https://www.anthropic.com/subprocessors (linked from Privacy Policy Section 3).
 
 ---
 
@@ -39,13 +43,17 @@ Verified directly against [Anthropic's Privacy Policy](https://www.anthropic.com
 | Jurisdiction | Primary Statutes | Statutory Response Deadline | Supervisory / Enforcement Authority |
 |---|---|---|---|
 | **European Union / EEA** | **EU GDPR** (Regulation (EU) 2016/679) — Arts. 5, 6, 7(3), 12, 15, 16, 17, 18, 19, 20, 21, 22, 28, 44–49, 77, 79 | **1 calendar month** (Art. 12(3); max +2 months only with reasoned notice for complex requests) | **Irish Data Protection Commission (DPC)** (Lead Authority for Anthropic Ireland, Limited) or your local EU DPA |
-| **United Kingdom** | **UK GDPR** & **Data Protection Act 2018** (DPA 2018) | **1 calendar month** (Art. 12(3)) | **Information Commissioner's Office (ICO)** — https://ico.org.uk/make-a-complaint/ |
+| **United Kingdom** | **UK GDPR** & **Data Protection Act 2018** (DPA 2018) | **1 calendar month** (Arts. 12(3) & 12A UK GDPR; max +2 months with notice within the first month — see the UK note below) | **Information Commissioner's Office (ICO)** — https://ico.org.uk/make-a-complaint/ — and, first, a complaint to Anthropic itself under s. 164A DPA 2018 |
 | **Switzerland** | **revFADP / DSG (2023)** — Arts. 25, 28, 30–32 | **30 days** (Art. 25(7)) | **FDPIC** (Federal Data Protection and Information Commissioner) |
 | **United States** | **California CCPA/CPRA** (Cal. Civ. Code §§ 1798.100–1798.199.100), **VCDPA**, **CPA**, **CTDPA**, **TDPSA**, **OCPA**, **UCPA**, **Washington MHMDA** | **45 calendar days** (extendable once by 45 days with notice; 10 business days to confirm receipt under CCPA Regs § 7021) | **California Privacy Protection Agency (CPPA)** / State Attorney General |
 | **Brazil** | **LGPD** (Lei nº 13.709/2018) — Art. 18 & Art. 19 | **15 days** for full access declaration (Art. 19(II)) | **ANPD** (Autoridade Nacional de Proteção de Dados) |
 | **South Korea** | **PIPA** — Arts. 35, 36, 37, 28-8 | **10 days** (PIPA Enforcement Decree) | **PIPC** (Personal Information Protection Commission) |
 | **Australia** | **Privacy Act 1988 (Cth)** — Australian Privacy Principles **APP 12 & APP 13** | **30 days** (reasonable period, OAIC guidance) | **OAIC** (Office of the Australian Information Commissioner) |
 | **Canada** | **PIPEDA** — Schedule 1, Principle 4.9 (Individual Access) & Québec **Law 25** | **30 days** (PIPEDA s. 8(3)) | **OPC** (Office of the Privacy Commissioner of Canada) |
+
+> **UK note (in force since 5 February 2026):** the Data (Use and Access) Act 2025 moved the UK GDPR's one-month time limit into **Article 12A** — Article 12(3) now says "before the end of the applicable time period (see Article 12A)". The month runs from the latest of receipt of the request, receipt of any information the controller requests to confirm identity, or payment of a fee (Art. 12A(2)); where the controller reasonably needs further information to identify what an Article 15 request covers, the time until it receives that information does not count (Art. 12A(5)); and a refusal must tell you that you may complain to the controller under **s. 164A DPA 2018** (that route has been in force since 19 June 2026; the controller must acknowledge a complaint within 30 days) as well as to the ICO (Art. 12(4)). The EU GDPR's Article 12(3) is unchanged. Sources: [UK GDPR Art. 12](https://www.legislation.gov.uk/eur/2016/679/article/12), [Art. 12A](https://www.legislation.gov.uk/eur/2016/679/article/12A.), [DPA 2018 s. 164A](https://www.legislation.gov.uk/ukpga/2018/12/section/164A), [ICO right of access guidance](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/right-of-access/what-should-we-consider-when-responding-to-a-request/).
+>
+> **Counting a "month":** it ends on the same date in the following month, or that month's last day if it is shorter (31 August → 30 September), and moves to the next working day if it falls on a weekend or public holiday. Sources: [EDPB Guidelines 01/2022, section 5.3](https://www.edpb.europa.eu/system/files/documents/2023-04/edpb_guidelines_202201_data_subject_rights_access_v2_en.pdf) (Examples 32–33) and the ICO guidance above. The generator's target date applies the month-end rule; it does not know public holidays.
 
 ---
 
@@ -65,11 +73,21 @@ Verified directly against [Anthropic's Privacy Policy](https://www.anthropic.com
 
 ## How to Submit Properly (Following Anthropic's Verification Standards)
 
-1. **Send directly from the email address(es) linked to your Anthropic/Claude account(s).** Section 4 of Anthropic's Privacy Policy states they must verify your identity (e.g., via account email or billing details) before fulfilling a request. Sending from each linked address establishes ownership immediately.
+1. **Send directly from the email address(es) linked to your Anthropic/Claude account(s).** Section 4 of Anthropic's Privacy Policy states they must verify your identity (e.g., via account email or billing details) before fulfilling a request. Sending from each linked address establishes ownership immediately. Under the UK GDPR the one-month clock runs from receipt of the request or of any identity information the controller asks for (Art. 12A(2)), so verification delays cost time.
 2. **If you have multiple accounts:** Send a copy from each email address (or cross-reference all of them in a single primary email and CC your secondary addresses). If one account's incoming email is unavailable, explicitly designate a verified primary reply address.
-3. **If you are an authorized agent / lawyer acting on someone's behalf:** Attach signed written authorization from the data subject (explicitly required by Anthropic Privacy Policy Section 4).
+3. **If you are an authorized agent / lawyer acting on someone's behalf:** Attach evidence of your authorization to act on the data subject's behalf — where a third-party representative submits a request, Section 4 of Anthropic's Privacy Policy requires "evidence of authorization".
 4. **Always send to `privacy@anthropic.com` and CC `dpo@anthropic.com`.** Keep a timestamped copy of your Sent email and any automated ticket acknowledgment—the statutory clock starts on the date of receipt.
 5. **Before deleting your account in the UI:** Do **not** click "Delete Account" in Claude settings before receiving your DSAR export if you want a complete copy of all backend records (Trust & Safety logs, metadata, Feedback conversations, etc.). Once you delete an account in self-service settings, backend wipes begin automatically (within 30 days for deleted conversations).
+
+---
+
+## Local Verification
+
+```sh
+node --test tests/generator.test.mjs
+```
+
+Requires Node.js 18+ (uses only the built-in test runner; no dependencies or network access).
 
 ---
 
