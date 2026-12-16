@@ -48,7 +48,7 @@ Please provide, free of charge (Article 12(5)) and in a structured, commonly use
 Please also confirm in writing:
   (a) Every purpose of processing and exact lawful basis under Article 6(1) (and Article 9(2) where applicable);
   (b) Every specific recipient, affiliate, and sub-processor to whom my data has been or will be disclosed;
-  (c) Exact retention periods or criteria for each category;
+  (c) For each category, the retention period that applies and the date on which it ends. Anthropic publishes these periods ("How long do you store my data?", July 1, 2026): deleted conversations are removed from back-end storage within 30 days; chats and coding sessions used to improve Claude may be kept in de-identified form for up to 5 years in model training pipelines; where a chat or session is flagged by automated trust and safety systems as violating the Usage Policy, inputs and outputs are kept for up to 2 years and trust and safety classification scores for up to 7 years; Feedback data is kept for 5 years. Please confirm which of these apply to my data, and the lawful basis for any longer retention;
   (d) Sources of any personal data not collected directly from me (Article 15(1)(g));
   (e) Existence and meaningful logic of any automated decision-making or profiling (Article 15(1)(h) & Article 22);
   (f) Exact international transfer safeguards outside the EEA/UK (Article 45 / Article 46 SCCs / UK IDTA).

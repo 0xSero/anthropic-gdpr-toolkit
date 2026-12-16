@@ -108,6 +108,7 @@
       gap: 12px;
       margin-bottom: 14px;
     }
+    .form-grid[hidden] { display: none; }
     .field label {
       display: block;
       font-size: 0.78rem;
@@ -309,6 +310,7 @@
             <option value="dsar">Access &amp; Portability Only (Keep Account)</option>
             <option value="erasure">Right to be Forgotten / Takedown Only</option>
             <option value="escalate">Non-Compliance Appeal &amp; Regulator Escalation</option>
+            <option value="training">Non-User / Training Data Request (Non-User Privacy Policy)</option>
           </select>
         </div>
         <div class="field">
@@ -328,7 +330,7 @@
           <input id="full-name" type="text" placeholder="[YOUR FULL NAME]" autocomplete="off" />
         </div>
         <div class="field">
-          <label for="primary-email">Primary Account Email (optional)</label>
+          <label for="primary-email" id="primary-email-label">Primary Account Email (optional)</label>
           <input id="primary-email" type="text" placeholder="[PRIMARY EMAIL ADDRESS]" autocomplete="off" />
         </div>
         <div class="field">
@@ -346,6 +348,25 @@
         <div class="field">
           <label for="req-date">Request Date</label>
           <input id="req-date" type="date" />
+        </div>
+      </div>
+
+      <div class="form-grid" id="training-fields" hidden>
+        <div class="field">
+          <label for="td-urls">Source URL(s) or dataset(s) concerned (optional)</label>
+          <input id="td-urls" type="text" placeholder="[URL(S) WHERE YOUR DATA APPEARS OR WAS SOURCED]" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="td-prompt">Prompt used (optional)</label>
+          <input id="td-prompt" type="text" placeholder="[THE PROMPT USED - OR DELETE LINE]" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="td-response">Response that reproduced your data (optional)</label>
+          <input id="td-response" type="text" placeholder="[DETAILS OF THE RESPONSE THAT SHOWS YOUR PERSONAL DATA]" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="td-data">The personal data concerned (optional)</label>
+          <input id="td-data" type="text" placeholder="[DESCRIBE THE PERSONAL DATA CONCERNED]" autocomplete="off" />
         </div>
       </div>
 
@@ -406,6 +427,16 @@
             <td>Requires notifying all processors/sub-processors including identity verification vendor <strong>Persona</strong> (<code>privacy@withpersona.com</code>) and assisting Organization Admins on Enterprise/API accounts.</td>
           </tr>
           <tr>
+            <td><strong>Non-User / Training Data Requests</strong></td>
+            <td>EU/UK GDPR Arts. 14, 15, 16, 17 &amp; 21; Non-User Privacy Policy § 5</td>
+            <td>Collects what Anthropic's training-data article (July 8, 2026) asks for: your name, email address, screenshots or details of the response, the prompt used, and the URLs referenced. Then asks the Article 14 questions: source, purposes, legal basis, recipients and retention.</td>
+          </tr>
+          <tr>
+            <td><strong>Published Retention Periods</strong></td>
+            <td>EU/UK GDPR Arts. 13(2)(a), 14(2)(a) &amp; 15</td>
+            <td>Names the periods Anthropic publishes ("How long do you store my data?", July 1, 2026): 30 days for deleted conversations, up to 5 years de-identified in training pipelines, up to 2 years for flagged inputs and outputs, up to 7 years for trust and safety classification scores, 5 years for Feedback. Asks which apply to your data and when each ends.</td>
+          </tr>
+          <tr>
             <td><strong>Statutory Deadlines, Appeals &amp; Escalation</strong></td>
             <td>EU GDPR Arts. 12(3)–(4), 77 &amp; 79; UK GDPR Arts. 12, 12A &amp; 77; DPA 2018 ss. 164A–165; 11 CCR § 7021; LGPD Art. 19</td>
             <td>1 calendar month (EU GDPR Art. 12(3); UK GDPR Art. 12A), 45 days (CCPA), 30 days (CH/AU/CA), 15 days (BR), 10 days (KR); cites Privacy Policy § 4 appeal route (<code>privacy@anthropic.com</code>) and relevant regulators. For the UK, a refusal must also point to the right to complain to the controller under DPA 2018 s. 164A.</td>
@@ -429,6 +460,7 @@
         deadlineLabel: "1 calendar month (EU GDPR Art. 12(3); UK GDPR Art. 12A)",
         deadlineNote: "UK GDPR: the month runs from the latest of receipt of this request, of any information requested to confirm identity, or of any fee (Art. 12A(2)). An end date on a weekend or public holiday moves to the next working day.",
         regulator: "UK ICO (ico.org.uk) & Irish DPC (dataprotection.ie)",
+        trainingCite: "Articles 14, 15, 16, 17 and 21 of the EU GDPR and the UK GDPR (information to be provided where personal data have not been obtained from the data subject, access, rectification, erasure and objection)",
         lawCitation: "the UK General Data Protection Regulation (UK GDPR), the UK Data Protection Act 2018 (DPA 2018), and the EU General Data Protection Regulation (Regulation (EU) 2016/679) (\"GDPR\")",
         accessCite: "Article 15(1)–(3) & Article 20(1) GDPR (free of charge under Article 12(5))",
         erasureCite: "Article 17(1) GDPR (including grounds (a), (b), (c), and (d))",
@@ -452,6 +484,7 @@
         deadlineLabel: "1 calendar month (Art. 12(3))",
         deadlineNote: "If the date falls on a weekend or public holiday, the deadline moves to the next working day (EDPB Guidelines 01/2022, section 5.3).",
         regulator: "Irish DPC (Lead Authority) & Local EU DPA",
+        trainingCite: "Articles 14, 15, 16, 17 and 21 of the EU GDPR (information to be provided where personal data have not been obtained from the data subject, access, rectification, erasure and objection)",
         lawCitation: "the European Union General Data Protection Regulation (Regulation (EU) 2016/679) (\"EU GDPR\")",
         accessCite: "Article 15(1)–(3) & Article 20(1) EU GDPR (free of charge under Article 12(5))",
         erasureCite: "Article 17(1) EU GDPR (including grounds (a), (b), (c), and (d))",
@@ -595,7 +628,13 @@
       subjectText: document.getElementById("subject-text"),
       bodyText: document.getElementById("body-text"),
       mailtoLink: document.getElementById("mailto-link"),
-      toast: document.getElementById("toast")
+      toast: document.getElementById("toast"),
+      tdUrls: document.getElementById("td-urls"),
+      tdPrompt: document.getElementById("td-prompt"),
+      tdResponse: document.getElementById("td-response"),
+      tdData: document.getElementById("td-data"),
+      trainingFields: document.getElementById("training-fields"),
+      primaryEmailLabel: document.getElementById("primary-email-label")
     };
 
     function addDaysISO(iso, days, jurisdiction) {
@@ -632,6 +671,70 @@
       return v || fallback;
     }
 
+    // Non-user / training-data request. Sources: Anthropic's Non-User Privacy
+    // Policy (effective July 8, 2026), Section 5; and Anthropic's privacy-rights
+    // article on training data (July 8, 2026), which asks requesters for their
+    // name, email address, screenshots or details of the response, the prompt
+    // used and the URLs referenced.
+    function buildTrainingNotice(j, { name, primary, reply, dateStr, dueStr }) {
+      const urls = valOr(els.tdUrls, "[URL(S) OR DATASET(S) CONCERNED - OR DELETE LINE]");
+      const prompt = valOr(els.tdPrompt, "[THE PROMPT USED - OR DELETE LINE]");
+      const response = valOr(els.tdResponse, "[DETAILS OF THE RESPONSE THAT SHOWS YOUR PERSONAL DATA - SCREENSHOTS ATTACHED]");
+      const data = valOr(els.tdData, "[DESCRIBE THE PERSONAL DATA CONCERNED]");
+      const account = els.extraEmails.value.trim();
+      const accountLine = account ? `\nClaude account, if relevant: ${account}` : "";
+      const body = `To: Anthropic Privacy Team (${j.to})
+CC: Data Protection Officer (${j.cc})
+Controller(s):
+${j.controllerLines}
+
+Date: ${dateStr}
+From: ${name} <${primary}>
+
+Dear Privacy Team and Data Protection Officer,
+
+I am writing about personal data relating to me that may be held in the material Anthropic uses to develop and train its AI models, or that Claude has reproduced in an output. I make this request under Anthropic's Non-User Privacy Policy (effective July 8, 2026), Section 5, and under ${j.trainingCite || j.lawCitation}.${accountLine}
+
+1. WHAT THIS REQUEST REFERS TO
+  - Source URL(s) or dataset(s): ${urls}
+  - Prompt used: ${prompt}
+  - Response that shows my personal data: ${response}
+  - The personal data concerned: ${data}
+
+2. INFORMATION REQUESTED
+Please provide in writing:
+  (a) whether personal data relating to me was obtained from the source(s) named above, or is otherwise processed in developing, training or evaluating Claude's models;
+  (b) the source from which that personal data originated, and whether it came from publicly accessible sources;
+  (c) the purposes of the processing and the legal basis relied on, including the legitimate interests pursued where processing is based on legitimate interests (Non-User Privacy Policy, Section 6);
+  (d) the categories of personal data and the categories of recipients to whom it has been disclosed (Non-User Privacy Policy, Section 7);
+  (e) the retention period for that personal data, or the criteria used to determine it (Non-User Privacy Policy, Section 9).
+
+3. REQUESTS
+  1. Rectification of any inaccurate personal data about me that Claude reproduces in an output.
+  2. Erasure of personal data relating to me from training and evaluation material used to develop future models, and from any stored copy of the output named above.
+  3. Cessation of the processing of my personal data for model development: I object to it to the extent it rests on legitimate interests, and I withdraw any consent to it.
+  4. Reasonable steps to prevent the output named above from being reproduced again.
+  5. Where I control the source named above, confirmation of what excludes that source from future training crawls.
+
+4. IF YOU DECLINE ANY PART
+You explain that you "do not link it to a specific individual" and that "Models do not store text like a database". Please answer each point in sections 2 and 3 separately. For any refusal, state the specific ground relied on (for example, a claim that providing the information would involve a disproportionate effort), the measures taken to protect my rights under that ground, and the outcome for the source, prompt and response named above.
+
+5. DEADLINE AND COMPLAINTS
+${j.deadlineClause} (target deadline: ${dueStr}). Please acknowledge receipt with a case/reference number.
+
+If you do not respond in full, I reserve the right to ${j.escalationClause}.
+
+Yours faithfully,
+
+${name}
+Sent from: ${primary}
+Verified Reply Address: ${reply}`;
+      return {
+        subject: `FORMAL ${j.shortTag} NON-USER PRIVACY REQUEST: Training Data and Reproduced Output - ${name}`,
+        body, to: j.to, cc: j.cc
+      };
+    }
+
     function buildNotice() {
       const j = JURISDICTIONS[els.jurisdiction.value];
       const mode = els.mode.value;
@@ -649,6 +752,8 @@
       els.metaController.innerHTML = j.controllerHtml;
       els.metaDeadline.innerHTML = `${j.deadlineLabel}<br/>Target: <strong>${dueStr}</strong>${j.deadlineNote ? "<br/>" + j.deadlineNote : ""}`;
       els.metaRegulator.textContent = j.regulator;
+
+      if (mode === "training") return buildTrainingNotice(j, { name, primary, reply, dateStr, dueStr });
 
       const scopeText = {
         both: "both Consumer services (Claude.ai Free/Pro/Max, Claude Code) and Commercial/API/Enterprise services (Anthropic Console, API, Claude for Work/Enterprise) as well as Anthropic's Non-User Privacy Policy",
@@ -744,7 +849,7 @@ Please deliver, in a commonly used, structured, machine-readable format (e.g., J
 Please also disclose in writing:
   (a) Specific purposes of processing and exact legal bases for each category;
   (b) Every specific recipient, affiliate, and sub-processor to whom my data has been or will be disclosed;
-  (c) Exact retention periods or objective retention criteria for each category;
+  (c) For each category, the retention period that applies and the date on which it ends. Anthropic publishes the following periods ("How long do you store my data?", July 1, 2026): deleted conversations are removed from back-end storage within 30 days; chats and coding sessions used to improve Claude may be kept in de-identified form for up to 5 years in model training pipelines; where a chat or session is flagged by automated trust and safety systems as violating the Usage Policy, inputs and outputs are kept for up to 2 years and trust and safety classification scores for up to 7 years; Feedback data is kept for 5 years. Please confirm which of these apply to my data, and the lawful basis for any longer retention;
   (d) Sources of any personal data not collected directly from me;
   (e) Existence and meaningful logic of any automated decision-making or profiling (including Trust & Safety / fraud scoring);
   (f) Exact legal safeguards for international data transfers (e.g., adequacy decisions, EU Standard Contractual Clauses, UK IDTA/Addendum).
@@ -762,7 +867,7 @@ Effective immediately:
       const erasureNum = mode === "erasure" ? "3" : "5";
       const erasureBlock = (mode === "full" || mode === "erasure") ? `
 ${erasureNum}. RIGHT TO ERASURE / "RIGHT TO BE FORGOTTEN" & TAKEDOWN (${j.erasureCite})
-${mode === "full" ? "Immediately upon delivering my complete statutory data export above, I formally invoke" : "I hereby formally invoke"} my Right to Erasure ("Right to be Forgotten") and demand permanent deletion and takedown of ALL personal data concerning me across all Anthropic systems, accounts, Inputs/Outputs, Feedback archives, Study Participation Data, Trust & Safety databases (including re-identifiable disassociated records), training/evaluation datasets, and Non-User Privacy Policy records, as well as remediation/suppression of any factually inaccurate Outputs relating to me.
+${mode === "full" ? "Immediately upon delivering my complete statutory data export above, I formally invoke" : "I hereby formally invoke"} my Right to Erasure ("Right to be Forgotten") and demand permanent deletion and takedown of ALL personal data concerning me across all Anthropic systems, accounts, Inputs/Outputs, Feedback archives, Study Participation Data, Trust & Safety databases (including re-identifiable disassociated records), the trust and safety classification scores kept for up to 7 years and the inputs and outputs kept for up to 2 years where a chat or session is flagged, and Feedback data kept for 5 years ("How long do you store my data?", July 1, 2026), training/evaluation datasets, and Non-User Privacy Policy records, as well as remediation/suppression of any factually inaccurate Outputs relating to me.
 
 If Anthropic claims any narrow statutory exemption under ${j.exemptionCite} (such as mandatory tax invoice retention), you must itemise in writing: (i) the exact data retained, (ii) the specific statutory provision relied upon, (iii) confirmation that it is strictly quarantined from operational, analytical, and training systems, and (iv) the exact purge date.
 
@@ -798,6 +903,10 @@ ${commercialClause}${sequencingBlock}${accessBlock}${objectBlock}${erasureBlock}
     }
 
     function update() {
+      const training = els.mode.value === "training";
+      els.trainingFields.hidden = !training;
+      els.primaryEmailLabel.textContent = training ? "Your email address (optional)" : "Primary Account Email (optional)";
+      els.primaryEmail.placeholder = training ? "[YOUR EMAIL ADDRESS]" : "[PRIMARY EMAIL ADDRESS]";
       const { subject, body, to, cc } = buildNotice();
       els.subjectText.textContent = subject;
       els.bodyText.textContent = body;
@@ -822,7 +931,7 @@ ${commercialClause}${sequencingBlock}${accessBlock}${objectBlock}${erasureBlock}
       setTimeout(() => { els.toast.textContent = ""; }, 2000);
     }
 
-    ["jurisdiction", "mode", "scope", "fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate"].forEach(k => {
+    ["jurisdiction", "mode", "scope", "fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate", "tdUrls", "tdPrompt", "tdResponse", "tdData"].forEach(k => {
       els[k].addEventListener("input", update);
       els[k].addEventListener("change", update);
     });
@@ -842,7 +951,7 @@ ${commercialClause}${sequencingBlock}${accessBlock}${objectBlock}${erasureBlock}
       setTimeout(() => URL.revokeObjectURL(url), 0);
     });
     document.getElementById("reset-btn").addEventListener("click", () => {
-      ["fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate"].forEach(k => { els[k].value = ""; });
+      ["fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate", "tdUrls", "tdPrompt", "tdResponse", "tdData"].forEach(k => { els[k].value = ""; });
       update();
     });
 

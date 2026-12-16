@@ -28,7 +28,8 @@ function createHarness() {
     "jurisdiction", "mode", "scope", "full-name", "primary-email", "extra-emails",
     "handles", "reply-email", "req-date", "meta-recipients", "meta-controller",
     "meta-deadline", "meta-regulator", "subject-text", "body-text", "mailto-link",
-    "toast", "copy-subject", "copy-body", "download-txt", "reset-btn", "export-root"
+    "toast", "copy-subject", "copy-body", "download-txt", "reset-btn", "export-root",
+    "training-fields", "td-urls", "td-prompt", "td-response", "td-data", "primary-email-label"
   ];
   const elements = Object.fromEntries(ids.map(id => [id, makeElement()]));
   // Expose the camelCase keys the generator uses internally as aliases.
@@ -192,7 +193,7 @@ test("fixed-day jurisdictions add their statutory day count", () => {
 test("every jurisdiction, mode and scope renders a complete notice", () => {
   const h = createHarness();
   const jurisdictions = ["uk_eu", "eu", "us", "ch", "br", "kr", "au", "ca"];
-  const modes = ["full", "dsar", "erasure", "escalate"];
+  const modes = ["full", "dsar", "erasure", "escalate", "training"];
   const scopes = ["both", "consumer", "commercial", "nonuser"];
 
   for (const jurisdiction of jurisdictions) {
@@ -366,4 +367,107 @@ test("the escalation example uses the Privacy Policy's category name", () => {
   const body = h.elements["body-text"].textContent;
   assert.match(body, /Verification Data/);
   assert.doesNotMatch(body, /KYC/);
+});
+
+test("the non-user training request collects what Anthropic's article asks for", () => {
+  const h = createHarness();
+  h.elements.jurisdiction.value = "uk_eu";
+  h.elements.mode.value = "training";
+  h.elements.reqDate.value = "2026-06-15";
+  h.sandbox.update();
+  const blank = h.elements["body-text"].textContent;
+  const placeholders = [
+    "[URL(S) OR DATASET(S) CONCERNED",
+    "[THE PROMPT USED",
+    "DETAILS OF THE RESPONSE THAT SHOWS YOUR PERSONAL DATA",
+    "[DESCRIBE THE PERSONAL DATA CONCERNED"
+  ];
+  for (const placeholder of placeholders) {
+    assert.ok(blank.includes(placeholder), `the blank form keeps the ${placeholder} placeholder`);
+  }
+  assert.match(blank, /Non-User Privacy Policy \(effective July 8, 2026\), Section 5/);
+  assert.match(blank, /Articles 14, 15, 16, 17 and 21 of the EU GDPR and the UK GDPR/);
+  assert.match(blank, /whether it came from publicly accessible sources/);
+  assert.match(blank, /"do not link it to a specific individual"/);
+  assert.match(blank, /target deadline: 2026-07-15/);
+  assert.match(h.elements["subject-text"].textContent, /NON-USER PRIVACY REQUEST/);
+  assert.doesNotMatch(blank, /Sender Account/);
+
+  h.elements["td-urls"].value = "https://example.test/about";
+  h.elements["td-prompt"].value = "Who lives at 1 Example Road?";
+  h.elements["td-response"].value = "Claude printed my address and phone number";
+  h.elements["td-data"].value = "Home address and phone number";
+  h.sandbox.update();
+  const filled = h.elements["body-text"].textContent;
+  const values = [
+    "https://example.test/about",
+    "Who lives at 1 Example Road?",
+    "Claude printed my address and phone number",
+    "Home address and phone number"
+  ];
+  for (const value of values) {
+    assert.ok(filled.includes(value), `the filled form carries ${value}`);
+  }
+});
+
+test("the non-user training request carries each jurisdiction's own deadline and complaint route", () => {
+  const h = createHarness();
+  const expected = {
+    uk_eu: "2026-07-15", eu: "2026-07-15", us: "2026-07-30", ch: "2026-07-15",
+    br: "2026-06-30", kr: "2026-06-25", au: "2026-07-15", ca: "2026-07-15"
+  };
+  for (const [jurisdiction, deadline] of Object.entries(expected)) {
+    h.elements.jurisdiction.value = jurisdiction;
+    h.elements.mode.value = "training";
+    h.elements.reqDate.value = "2026-06-15";
+    h.sandbox.update();
+    const body = h.elements["body-text"].textContent;
+    assert.ok(body.includes(`target deadline: ${deadline}`), `${jurisdiction}: expected ${deadline}`);
+    assert.doesNotMatch(`${h.elements["subject-text"].textContent}\n${body}`, /undefined|NaN/, `${jurisdiction}: bad interpolation`);
+  }
+  h.elements.jurisdiction.value = "us";
+  h.sandbox.update();
+  assert.match(h.elements["body-text"].textContent, /California Privacy Protection Agency/);
+  assert.doesNotMatch(h.elements["body-text"].textContent, /Article 14/);
+});
+
+test("access and erasure notices cite the retention periods Anthropic publishes", () => {
+  const h = createHarness();
+  const read = (mode) => {
+    h.elements.jurisdiction.value = "uk_eu";
+    h.elements.mode.value = mode;
+    h.elements.reqDate.value = "2026-06-15";
+    h.sandbox.update();
+    return h.elements["body-text"].textContent;
+  };
+  for (const mode of ["full", "dsar", "erasure"]) {
+    const body = read(mode);
+    assert.match(body, /up to 7 years/, `${mode}: trust and safety score retention expected`);
+    assert.match(body, /up to 2 years/, `${mode}: flagged input and output retention expected`);
+    assert.match(body, /How long do you store my data\?", July 1, 2026/, `${mode}: source expected`);
+  }
+  assert.match(read("full"), /within 30 days/);
+  assert.match(read("erasure"), /Feedback data kept for 5 years/);
+});
+
+test("the training-only fields follow the request type and reset with the rest", () => {
+  const h = createHarness();
+  h.elements.mode.value = "training";
+  h.elements["td-urls"].value = "https://example.test/about";
+  h.sandbox.update();
+  assert.equal(h.elements["training-fields"].hidden, false);
+  assert.equal(h.elements["primary-email-label"].textContent, "Your email address (optional)");
+  assert.equal(h.elements["primary-email"].placeholder, "[YOUR EMAIL ADDRESS]");
+
+  h.elements.mode.value = "full";
+  h.sandbox.update();
+  assert.equal(h.elements["training-fields"].hidden, true);
+  assert.equal(h.elements["primary-email-label"].textContent, "Primary Account Email (optional)");
+  assert.equal(h.elements["primary-email"].placeholder, "[PRIMARY EMAIL ADDRESS]");
+
+  h.elements.mode.value = "training";
+  h.sandbox.update();
+  h.elements["reset-btn"].listeners.click();
+  assert.equal(h.elements["td-urls"].value, "");
+  assert.ok(h.elements["body-text"].textContent.includes("[URL(S) OR DATASET(S) CONCERNED"));
 });

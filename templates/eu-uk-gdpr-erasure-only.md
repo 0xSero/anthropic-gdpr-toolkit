@@ -35,6 +35,7 @@ I demand the immediate and permanent erasure of ALL personal data concerning me 
   - All account, profile, contact, phone, and indirect user ID records;
   - All Inputs, Outputs, chats, Claude Code / coding sessions, uploaded files, artifacts, projects, and dictation/audio recordings;
   - All Feedback ratings and full conversations stored alongside Feedback (Privacy Policy Section 1);
+  - All trust and safety classification scores (kept for up to 7 years where a chat or session is flagged), the inputs and outputs kept for up to 2 years in that case, and all Feedback data (kept for 5 years), as published in "How long do you store my data?" (July 1, 2026);
   - All Study Participation Data, support tickets, and technical/telemetry logs;
   - All Trust & Safety or policy-flagged content, including "disassociated" records capable of re-identification (which remain pseudonymised personal data under Article 4(5) & Recital 26 GDPR);
   - All personal data ingested from third-party sources or used in training, fine-tuning, RLHF, or evaluation pipelines;

@@ -15,6 +15,8 @@ Anthropic's Privacy Policy (updated December 10, 2026) splits data governance ac
 3. **Feedback Conversations (Section 1):** Clicking thumbs-up/thumbs-down on an output can store the **entire associated conversation** as Feedback. These templates explicitly cover Feedback-linked conversations, Study Participation Data (e.g., Anthropic Interviewer), dictation/audio recordings, connected health apps, and indirect user IDs (e.g., `USER12345`).
 4. **Two Separate Privacy Policies:** These templates invoke **both** Anthropic's **Privacy Policy** (for account holders) and Anthropic's **Non-User Privacy Policy** (for personal data collected from third-party/public sources in training datasets or reproduced inaccurately in model outputs).
 5. **Consumer vs. Commercial / Enterprise / API Distinction:** For consumer products (Claude Free, Pro, Max), Anthropic acts as **Data Controller**. For Commercial/Enterprise/API customer content governed by the Anthropic Data Processing Addendum (DPA), your **Organization** is typically the Data Controller while Anthropic acts as **Data Processor** (though Anthropic remains Controller for account, billing, console, and administrative metadata). These templates address both roles explicitly, including **Article 28(3)(e)** processor assistance obligations.
+6. **Published retention periods:** Anthropic's ["How long do you store my data?"](https://privacy.anthropic.com/en/articles/10023548-how-long-do-you-store-personal-data) (July 1, 2026) gives exact periods: deleted conversations leave back-end storage within 30 days; chats and coding sessions used to improve Claude may be kept de-identified for up to 5 years in model training pipelines; where a chat or session is flagged by automated trust and safety systems, inputs and outputs are kept for up to 2 years and trust and safety classification scores for up to 7 years; Feedback data is kept for 5 years. The access and erasure templates name these periods and ask which apply and when each ends.
+7. **Training-data requests need specifics:** Anthropic's [training-data article](https://privacy.claude.com/en/articles/15865314-privacy-rights-requests-relating-to-anthropic-s-training-data) (July 8, 2026) asks requesters for their name, email address, screenshots or details of the response that shows the personal data, the prompt used, and the URLs referenced, and states that Anthropic does not link training data to a specific individual. The Non-User template and the generator's Non-User request type collect exactly those details and then ask the Article 14 questions.
 
 ---
 
@@ -33,6 +35,9 @@ Verified directly against [Anthropic's Privacy Policy](https://www.anthropic.com
 - **Named verification recipient:** Persona (`privacy@withpersona.com`) — listed in Section 11 (Republic of Korea Supplemental Disclosures) of Anthropic's Privacy Policy as the overseas recipient of identity-verification data (name, birthdate, sex, native-foreigner-code, DI), alongside delegatees **Korea Credit Bureau** (fraud and abuse detection and identity verification) and **Kim & Chang** (domestic-representative duties).
 - **Non-User Privacy Policy** (effective July 8, 2026): https://anthropic.com/legal/non-user-privacy-policy — governs personal data used to train Claude and obtained from third-party or public sources.
 - **Requests about training data:** https://privacy.claude.com/en/articles/15865314-privacy-rights-requests-relating-to-anthropic-s-training-data (linked from Non-User Privacy Policy Section 5).
+- **Retention periods** (July 1, 2026): https://privacy.anthropic.com/en/articles/10023548-how-long-do-you-store-personal-data — the published periods, listed in the table below.
+- **Anthropic Interviewer** (study participation, March 26, 2026): https://privacy.claude.com/en/articles/14139821-supplemental-anthropic-interviewer-privacy-policy — Study Participation Data may be shared with "select third parties such as external researchers or journalists".
+- **Crawler policy** (November 4, 2026): https://www.anthropic.com/crawl — `ClaudeBot` collects web content for training and honours robots.txt; restricting it "signals that the site's future materials should be excluded from our AI model training datasets".
 - **Consumer Health Data Privacy Policy** (applies if you connect third-party health apps): https://anthropic.com/legal/consumer-health-data-privacy-policy
 - **Subprocessor list:** https://www.anthropic.com/subprocessors (linked from Privacy Policy Section 3).
 
@@ -55,19 +60,34 @@ Verified directly against [Anthropic's Privacy Policy](https://www.anthropic.com
 >
 > **Counting a "month":** it ends on the same date in the following month, or that month's last day if it is shorter (31 August → 30 September), and moves to the next working day if it falls on a weekend or public holiday. Sources: [EDPB Guidelines 01/2022, section 5.3](https://www.edpb.europa.eu/system/files/documents/2023-04/edpb_guidelines_202201_data_subject_rights_access_v2_en.pdf) (Examples 32–33) and the ICO guidance above. The generator's target date applies the month-end rule; it does not know public holidays.
 
+## Retention Periods Anthropic Publishes
+
+From ["How long do you store my data?"](https://privacy.anthropic.com/en/articles/10023548-how-long-do-you-store-personal-data) (July 1, 2026). The same article says Anthropic may keep chats and coding sessions as required by law, to resolve disputes, or to combat Usage Policy violations, and may keep anonymised or de-identified data longer for research or statistical purposes.
+
+| Data | Published period |
+|---|---|
+| A conversation you delete | Removed from chat history immediately; deleted from back-end storage within 30 days |
+| Chats and coding sessions used to improve Claude | Up to 5 years, in a de-identified format, in model training pipelines |
+| Inputs and outputs of a chat or session flagged by automated trust and safety systems as violating the Usage Policy | Up to 2 years |
+| Trust and safety classification scores for that chat or session | Up to 7 years |
+| Feedback data (thumbs up/down, bug reports) | 5 years |
+
+[Article 13(2)(a)](https://www.legislation.gov.uk/eur/2016/679/article/13) (data collected from you) and [Article 14(2)(a)](https://www.legislation.gov.uk/eur/2016/679/article/14) (data not collected from you) require the storage period, or the criteria used to determine it. The access and erasure templates name these periods and ask which apply and when each ends.
+
 ---
 
 ## Templates Included
 
 | File | Use Case |
 |---|---|
-| [`index.html`](./index.html) | Interactive, offline-capable generator (runs 100% locally in your browser—no tracking, no network calls). Pick jurisdiction, request type, and account scope, fill your placeholders locally, and copy or download. |
+| [`index.html`](./index.html) | Interactive, offline-capable generator (runs 100% locally in your browser—no tracking, no network calls). Pick jurisdiction, request type, and account scope, fill your placeholders locally, and copy or download. A fifth request type covers non-user / training-data requests and needs no account. |
 | [`templates/eu-uk-gdpr-full-dsar-and-erasure.md`](./templates/eu-uk-gdpr-full-dsar-and-erasure.md) | **Combined EU/UK GDPR Notice:** Full DSAR (Art. 15) + Data Portability (Art. 20) + Immediate Objection/Restriction (Arts. 18 & 21) + Sequenced Right to be Forgotten (Art. 17) + Third-Party Notification (Art. 19). |
 | [`templates/eu-uk-gdpr-dsar-only.md`](./templates/eu-uk-gdpr-dsar-only.md) | **EU/UK GDPR Access & Portability Only:** Request a complete copy of all data Anthropic holds on you *without* deleting your account. |
 | [`templates/eu-uk-gdpr-erasure-only.md`](./templates/eu-uk-gdpr-erasure-only.md) | **EU/UK GDPR Right to be Forgotten / Takedown Only:** Immediate permanent erasure, training objection, and sub-processor notification. |
 | [`templates/us-ccpa-cpra-request.md`](./templates/us-ccpa-cpra-request.md) | **US CCPA/CPRA & Multi-State Privacy Request:** Right to Know, Right to Delete, Right to Correct, Opt-Out of Sharing/Targeted Ads, Sensitive Personal Information & Consumer Health Data (MHMDA), addressed to **Anthropic, PBC**. |
 | [`templates/global-lgpd-pipa-fadp-app.md`](./templates/global-lgpd-pipa-fadp-app.md) | **Global Regional Template:** Tailored legal citations for **Switzerland (revFADP)**, **Brazil (LGPD)**, **South Korea (PIPA)**, **Australia (APPs)**, and **Canada (PIPEDA)**. |
 | [`templates/escalation-supervisory-authority.md`](./templates/escalation-supervisory-authority.md) | **Non-Compliance Escalation & Regulatory Complaint:** Follow-up notice and complaint draft for the **UK ICO**, **Irish DPC**, or **CPPA** if Anthropic fails to respond within the statutory deadline or improperly refuses. |
+| [`templates/non-user-training-data-request.md`](./templates/non-user-training-data-request.md) | **Non-User / Training Data Request:** For personal data used to train Claude or reproduced in a Claude output when you hold no account. Collects the response, the prompt and the URLs Anthropic asks for, then requests the Article 14 information, rectification, erasure, and an end to training use. |
 
 ---
 
@@ -78,6 +98,7 @@ Verified directly against [Anthropic's Privacy Policy](https://www.anthropic.com
 3. **If you are an authorized agent / lawyer acting on someone's behalf:** Attach evidence of your authorization to act on the data subject's behalf — where a third-party representative submits a request, Section 4 of Anthropic's Privacy Policy requires "evidence of authorization".
 4. **Always send to `privacy@anthropic.com` and CC `dpo@anthropic.com`.** Keep a timestamped copy of your Sent email and any automated ticket acknowledgment—the statutory clock starts on the date of receipt.
 5. **Before deleting your account in the UI:** Do **not** click "Delete Account" in Claude settings before receiving your DSAR export if you want a complete copy of all backend records (Trust & Safety logs, metadata, Feedback conversations, etc.). Once you delete an account in self-service settings, backend wipes begin automatically (within 30 days for deleted conversations).
+6. **For a training-data request you need no account.** Use the Non-User template or the generator's "Non-User / Training Data Request". Anthropic's [training-data article](https://privacy.claude.com/en/articles/15865314-privacy-rights-requests-relating-to-anthropic-s-training-data) asks for your name, email address, screenshots or details of the response that shows your personal data, the prompt used, and the URLs referenced. Because Anthropic states that it does not link training data to a specific individual, name the source, the prompt and the response precisely; the template then asks for each point to be answered separately.
 
 ---
 
