@@ -35,6 +35,7 @@ I demand the immediate and permanent erasure of ALL personal data concerning me 
   - All account, profile, contact, phone, and indirect user ID records;
   - All Inputs, Outputs, chats, Claude Code / coding sessions, uploaded files, artifacts, projects, and dictation/audio recordings;
   - All Feedback ratings and full conversations stored alongside Feedback (Privacy Policy Section 1);
+  - All trust and safety classification scores (kept for up to 7 years where a chat or session is flagged), the inputs and outputs kept for up to 2 years in that case, and all Feedback data (kept for 5 years), as published in "How long do you store my data?" (July 1, 2026);
   - All Study Participation Data, support tickets, and technical/telemetry logs;
   - All Trust & Safety or policy-flagged content, including "disassociated" records capable of re-identification (which remain pseudonymised personal data under Article 4(5) & Recital 26 GDPR);
   - All personal data ingested from third-party sources or used in training, fine-tuning, RLHF, or evaluation pipelines;
@@ -49,8 +50,8 @@ If Anthropic claims any narrow statutory exemption under Article 17(3) (e.g., ma
 5. THIRD-PARTY & SUB-PROCESSOR NOTIFICATION (ARTICLE 19)
 Pursuant to Article 19 GDPR, please notify every recipient and sub-processor to whom my personal data has been disclosed—including identity verification vendor Persona (privacy@withpersona.com), billing/payment providers where permitted by law, cloud hosts, and support/analytics platforms—of this erasure request, and confirm those notifications in writing.
 
-6. STATUTORY DEADLINE (ARTICLE 12(3))
-Please confirm receipt with a reference number and provide written confirmation of completed erasure within one (1) calendar month (no later than [DATE + 1 CALENDAR MONTH]). Non-compliance will be escalated to the UK ICO, the Irish DPC, and/or my local supervisory authority under Article 77 GDPR.
+6. STATUTORY DEADLINE (ARTICLE 12(3) EU GDPR; ARTICLES 12(3) & 12A UK GDPR)
+Please confirm receipt with a reference number and provide written confirmation of completed erasure without undue delay and in any event within one (1) calendar month (no later than [DATE + 1 CALENDAR MONTH]) — under Article 12(3) EU GDPR, and under Articles 12(3) and 12A UK GDPR from the latest of your receipt of this request, your receipt of any information you request to confirm my identity, and payment of any fee. Non-compliance will be escalated to you as a complaint under section 164A of the Data Protection Act 2018 (UK), to the UK ICO, the Irish DPC, and/or my local supervisory authority under Article 77 GDPR.
 
 Yours faithfully,
 
