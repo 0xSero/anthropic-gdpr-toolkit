@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Rights Case File</title>
+  <style>
+    :root {
+      --bg: #171717;
+      --surface: #202020;
+      --line: #333333;
+      --text: #ededed;
+      --muted: #a3a3a3;
+      --accent: #d97757;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --bad: #f87171;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #faf9f7;
+        --surface: #ffffff;
+        --line: #e4e2dd;
+        --text: #1c1917;
+        --muted: #57534e;
+        --accent: #c25937;
+        --ok: #15803d;
+        --warn: #a16207;
+        --bad: #b91c1c;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0 auto;
+      max-width: 1040px;
+      padding: 28px 20px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.55;
+    }
+    h1 { font-size: 1.75rem; letter-spacing: -0.02em; margin: 0 0 6px; }
+    h2 { font-size: 1.05rem; margin: 0 0 12px; }
+    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+    a { color: var(--accent); }
+    section.panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    /* Two wide columns where there is room: a jurisdiction label needs the width. */
+    .grid.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .field textarea { min-height: 96px; resize: vertical; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #ffffff; font-weight: 600; }
+    button.danger { color: var(--bad); }
+    button.small { padding: 3px 9px; font-size: 0.78rem; }
+    .message { font-size: 0.86rem; margin-top: 10px; min-height: 1.2em; }
+    .message.error { color: var(--bad); }
+    .message.ok { color: var(--ok); }
+    ul.plain { list-style: none; margin: 0; padding: 0; }
+    ul.plain li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+    ul.plain li:last-child { border-bottom: 0; }
+    code, .hash { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 0.8rem; word-break: break-all; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.82rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    td.due { white-space: nowrap; }
+    .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 0.76rem; white-space: nowrap; }
+    .badge.done, .badge.filed { color: var(--ok); border-color: var(--ok); }
+    .badge.pending, .badge.available, .badge.open { color: var(--warn); border-color: var(--warn); }
+    .badge.overdue, .badge.late, .badge.expired { color: var(--bad); border-color: var(--bad); }
+    .callout { border-left: 3px solid var(--accent); background: var(--surface); padding: 11px 14px; border-radius: 0 8px 8px 0; margin-bottom: 18px; font-size: 0.89rem; }
+    [hidden] { display: none !important; }
+    @media (max-width: 600px) { body { padding: 16px 12px 48px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Privacy Rights Case File</h1>
+    <p class="sub">Tracks what happens after you send a rights request to Anthropic: what was sent, when, what came back, when the statutory deadlines fall, and an evidence bundle you can hand to a regulator. Draft the notice first in the <a href="./index.html">template generator</a>.</p>
+  </header>
+
+  <div class="callout">
+    <strong>Nothing leaves this browser.</strong> There is no server and no tracking. The case file is a JSON file you download and open again later. Hashes are SHA-256, computed on your device. <span id="not-verified-note"></span>
+  </div>
+
+  <section class="panel" aria-labelledby="file-h">
+    <h2 id="file-h">Case file</h2>
+    <div class="row">
+      <input type="file" id="open-file" accept=".json,application/json" hidden />
+      <button type="button" id="open-btn">Open case file</button>
+      <button type="button" class="primary" id="save-btn">Save case file</button>
+      <button type="button" class="danger" id="new-btn">New case</button>
+    </div>
+    <p class="message" id="file-message" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="case-h">
+    <h2 id="case-h">The case</h2>
+    <div class="grid wide">
+      <div class="field">
+        <label for="title">Title</label>
+        <input id="title" type="text" placeholder="e.g. DSAR to Anthropic, sent by email" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="jurisdiction">Jurisdiction and deadline rule</label>
+        <select id="jurisdiction"></select>
+      </div>
+      <div class="field">
+        <label for="request-type">Request type</label>
+        <select id="request-type"></select>
+      </div>
+      <div class="field">
+        <label for="sent-date">Date the request was sent</label>
+        <input id="sent-date" type="date" />
+      </div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div class="field">
+        <label for="notes">Notes</label>
+        <textarea id="notes" placeholder="Anything a regulator should know: who you wrote to, what was attached, what is still missing."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="artifacts-h">
+    <h2 id="artifacts-h">Evidence: notices and responses</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="artifact-kind">Kind of evidence</label>
+        <select id="artifact-kind">
+          <option value="notice sent">Notice sent</option>
+          <option value="acknowledgement">Acknowledgement of receipt</option>
+          <option value="response">Response</option>
+          <option value="appeal">Appeal</option>
+          <option value="appeal response">Appeal response</option>
+          <option value="correspondence">Other correspondence</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="artifact-files">Add file or files (the original email export, PDF or screenshot)</label>
+        <input id="artifact-files" type="file" multiple />
+      </div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div class="field">
+        <label for="paste-name">Or paste text as evidence: name it</label>
+        <input id="paste-name" type="text" placeholder="e.g. acknowledgement email from privacy@anthropic.com" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="paste-text">Pasted text</label>
+        <textarea id="paste-text" placeholder="Paste the full text of the email or message."></textarea>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="paste-btn">Add pasted text</button>
+    </div>
+    <p class="message" id="artifact-message" aria-live="polite"></p>
+    <ul class="plain" id="artifact-list"></ul>
+  </section>
+
+  <section class="panel" aria-labelledby="events-h">
+    <h2 id="events-h">What happened, and when</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="event-type">Event</label>
+        <select id="event-type"></select>
+      </div>
+      <div class="field">
+        <label for="event-date">Date</label>
+        <input id="event-date" type="date" />
+      </div>
+      <div class="field" id="extended-field" hidden>
+        <label for="event-extended">New response date stated in the extension notice</label>
+        <input id="event-extended" type="date" />
+      </div>
+    </div>
+    <div class="grid" style="margin-top:12px">
+      <div class="field">
+        <label for="event-summary">Summary (ticket number, who replied, what they said)</label>
+        <input id="event-summary" type="text" placeholder="e.g. Ticket 12345, automated acknowledgment" autocomplete="off" />
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="event-btn">Add event</button>
+    </div>
+    <p class="message" id="event-message" aria-live="polite"></p>
+    <ul class="plain" id="event-list"></ul>
+  </section>
+
+  <section class="panel" aria-labelledby="status-h">
+    <h2 id="status-h">Deadlines and where the case stands</h2>
+    <div class="row" style="margin-bottom:12px">
+      <div class="field" style="min-width:220px">
+        <label for="as-of">As of (leave as today, or pick a date to plan ahead)</label>
+        <input id="as-of" type="date" />
+      </div>
+    </div>
+    <p class="message" id="status-message" aria-live="polite"></p>
+    <div id="status-cards"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="export-h">
+    <h2 id="export-h">Export</h2>
+    <div class="row">
+      <button type="button" class="primary" id="export-bundle-btn">Download evidence bundle (.json)</button>
+      <button type="button" id="export-packet-btn">Download case packet (.md)</button>
+    </div>
+    <p class="small muted" style="margin-top:10px">The bundle holds the case file, the deadline rule with its sources, the calculated deadlines, the timeline, the evidence hashes and the case packet, plus one SHA-256 over all of it. The packet is the readable version, ready to attach to a complaint.</p>
+    <p class="message" id="export-message" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="rule-h">
+    <h2 id="rule-h">The rule being applied</h2>
+    <div id="rule-detail"></div>
+  </section>
+
+  <script src="./case-engine.js"></script>
+  <script src="./case-deadlines.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const E = window.PrivacyCaseEngine;
+      const RULES = window.PrivacyCaseDeadlineRules;
+      const $ = (id) => document.getElementById(id);
+
+      const REQUEST_TYPES = [
+        "Subject access request (right of access)",
+        "Right to erasure (right to be forgotten)",
+        "Objection to processing (including model training)",
+        "Combined access, objection and erasure",
+        "Non-user / training data request",
+        "Washington MHMDA consumer health data request",
+        "Other (describe it in the notes)"
+      ];
+      const EVENT_LABELS = {
+        "sent": "Request sent",
+        "acknowledgement": "Acknowledgement of receipt",
+        "response": "Response (full, partial or refusal)",
+        "extension-notice": "Notice that the controller is extending the deadline",
+        "appeal": "Appeal filed",
+        "appeal-response": "Response to the appeal",
+        "complaint": "Complaint filed with a regulator",
+        "note": "Note"
+      };
+
+      let state = E.createCase();
+      let dirty = false;
+      let loadedHash = "";
+
+      function todayISO() { return new Date().toISOString().slice(0, 10); }
+
+      function setMessage(id, text, kind) {
+        const el = $(id);
+        el.textContent = text || "";
+        el.className = "message" + (kind ? " " + kind : "");
+      }
+
+      function fillSelect(select, items, placeholder) {
+        select.textContent = "";
+        if (placeholder) select.appendChild(new Option(placeholder, ""));
+        items.forEach(([value, label]) => select.appendChild(new Option(label, value)));
+      }
+
+      fillSelect($("jurisdiction"), Object.keys(RULES).map((key) => [key, RULES[key].label]), "Choose a jurisdiction");
+      fillSelect($("request-type"), REQUEST_TYPES.map((type) => [type, type]));
+      fillSelect($("event-type"), E.EVENT_TYPES.map((type) => [type, EVENT_LABELS[type] || type]));
+      $("as-of").value = todayISO();
+
+      function markDirty() { dirty = true; $("save-btn").textContent = "Save case file (unsaved changes)"; }
+
+      // The laws that could not be read are named by the rules file, never counted by hand here.
+      function renderNotVerifiedNote() {
+        const count = RULES.notVerified.length;
+        const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+        const names = RULES.notVerified.map((item) => item.name).join(", ").replace(/, ([^,]*)$/, " and $1");
+        $("not-verified-note").textContent = count === 0
+          ? "Each deadline rule carries the primary text it was read from and the day it was read (" + RULES.verifiedOn + "). Every law checked for this file could be read from an official source."
+          : "Each deadline rule carries the primary text it was read from and the day it was read (" + RULES.verifiedOn + "). " +
+            (count < words.length ? words[count] : String(count)) + " laws could not be read from an official source and are not included: " + names + ".";
+      }
+
+      // A different case must not inherit the last case's confirmations or error lines.
+      function clearPanelMessages() {
+        ["artifact-message", "event-message", "export-message"].forEach((id) => setMessage(id, "", ""));
+      }
+
+      function resetEventForm() {
+        $("event-type").value = E.EVENT_TYPES[0];
+        $("extended-field").hidden = true;
+        ["event-date", "event-summary", "event-extended"].forEach((id) => { $(id).value = ""; });
+      }
+
+      function ruleFor(state) {
+        if (!state.jurisdiction || !Object.prototype.hasOwnProperty.call(RULES, state.jurisdiction)) return null;
+        return RULES[state.jurisdiction];
+      }
+
+      function readFormToState() {
+        state.title = $("title").value;
+        state.jurisdiction = $("jurisdiction").value;
+        state.requestType = $("request-type").value;
+        state.sentDate = $("sent-date").value;
+        state.notes = $("notes").value;
+      }
+
+      function writeStateToForm() {
+        $("title").value = state.title;
+        const jurisdictionOptions = Object.keys(RULES).map((key) => [key, RULES[key].label]);
+        const knownJurisdiction = Object.prototype.hasOwnProperty.call(RULES, state.jurisdiction);
+        if (!knownJurisdiction && state.jurisdiction) {
+          // Keep a value this file has no rule for, so it is shown and saved rather than blanked.
+          jurisdictionOptions.push([state.jurisdiction, state.jurisdiction + " (no verified rule in this file)"]);
+        }
+        fillSelect($("jurisdiction"), jurisdictionOptions, "Choose a jurisdiction");
+        $("jurisdiction").value = state.jurisdiction || "";
+        const requestOptions = REQUEST_TYPES.map((type) => [type, type]);
+        if (state.requestType && !REQUEST_TYPES.includes(state.requestType)) {
+          requestOptions.push([state.requestType, state.requestType]);
+        }
+        fillSelect($("request-type"), requestOptions, "Choose a request type");
+        $("request-type").value = state.requestType || "";
+        $("sent-date").value = state.sentDate;
+        $("notes").value = state.notes || "";
+      }
+
+      function download(name, text, type) {
+        const blob = new Blob([text], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 0);
+      }
+
+      function safeFileStem(text) {
+        return (text || "privacy-case").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "privacy-case";
+      }
+
+      // ---- rendering of the two lists ----
+      function removeButton(label, onClick) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "small danger";
+        button.textContent = label;
+        button.addEventListener("click", onClick);
+        return button;
+      }
+
+      function renderArtifacts() {
+        const list = $("artifact-list");
+        list.textContent = "";
+        if (state.artifacts.length === 0) {
+          const li = document.createElement("li");
+          li.className = "muted";
+          li.textContent = "No evidence added yet. Add the notice you sent before anything else.";
+          list.appendChild(li);
+          return;
+        }
+        state.artifacts.forEach((artifact, index) => {
+          const li = document.createElement("li");
+          const name = document.createElement("div");
+          const strong = document.createElement("strong");
+          strong.textContent = artifact.name;
+          name.appendChild(strong);
+          const meta = document.createElement("span");
+          meta.className = "muted small";
+          meta.textContent = "  " + (artifact.kind || "other") + (artifact.size != null ? "  " + artifact.size + " bytes" : "");
+          name.appendChild(meta);
+          li.appendChild(name);
+          const hashLine = document.createElement("div");
+          hashLine.className = "hash";
+          hashLine.textContent = "SHA-256 " + artifact.sha256.toLowerCase();
+          li.appendChild(hashLine);
+          const row = document.createElement("div");
+          row.className = "row";
+          row.style.marginTop = "6px";
+          row.appendChild(removeButton("Remove", () => {
+            state.artifacts.splice(index, 1);
+            markDirty();
+            render();
+          }));
+          li.appendChild(row);
+          list.appendChild(li);
+        });
+      }
+
+      function renderEvents() {
+        const list = $("event-list");
+        list.textContent = "";
+        if (state.events.length === 0) {
+          const li = document.createElement("li");
+          li.className = "muted";
+          li.textContent = "No events yet. Add the sent date above; add each acknowledgement, extension notice, response and appeal as it arrives.";
+          list.appendChild(li);
+          return;
+        }
+        state.events
+          .map((event, index) => ({ event, index }))
+          .sort((a, b) => (a.event.date < b.event.date ? -1 : a.event.date > b.event.date ? 1 : a.index - b.index))
+          .forEach(({ event, index }) => {
+            const li = document.createElement("li");
+            const line = document.createElement("div");
+            const strong = document.createElement("strong");
+            strong.textContent = event.date + "  " + (EVENT_LABELS[event.type] || event.type);
+            line.appendChild(strong);
+            if (event.extendedDue) {
+              const ext = document.createElement("span");
+              ext.className = "muted";
+              ext.textContent = "  new response date " + event.extendedDue;
+              line.appendChild(ext);
+            }
+            li.appendChild(line);
+            if (event.summary) {
+              const summary = document.createElement("div");
+              summary.className = "small";
+              summary.textContent = event.summary;
+              li.appendChild(summary);
+            }
+            const row = document.createElement("div");
+            row.className = "row";
+            row.style.marginTop = "6px";
+            row.appendChild(removeButton("Remove", () => {
+              state.events.splice(index, 1);
+              markDirty();
+              render();
+            }));
+            li.appendChild(row);
+            list.appendChild(li);
+          });
+      }
+
+      function badge(status) {
+        const span = document.createElement("span");
+        span.className = "badge " + status;
+        span.textContent = status;
+        return span;
+      }
+
+      function renderStatus() {
+        const cards = $("status-cards");
+        cards.textContent = "";
+        const rule = ruleFor(state);
+        const asOf = $("as-of").value || todayISO();
+        if (!rule) {
+          setMessage("status-message", "Choose a jurisdiction with a verified rule to see deadlines. " +
+            (state.jurisdiction ? "There is no verified rule for \"" + state.jurisdiction + "\" in this file." : ""), "error");
+          return;
+        }
+        const validation = E.validateCase(state);
+        if (!validation.ok) {
+          setMessage("status-message", "The case needs attention before deadlines can be calculated: " + validation.errors.join("; "), "error");
+          return;
+        }
+        const evaluation = E.evaluateCase(state, RULES, asOf);
+        if (!evaluation.ok) {
+          setMessage("status-message", evaluation.errors.join("; "), "error");
+          return;
+        }
+        setMessage("status-message", "", "");
+        const table = document.createElement("table");
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        ["Milestone", "Due", "Status", "Detail"].forEach((label) => {
+          const th = document.createElement("th");
+          th.scope = "col";
+          th.textContent = label;
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        evaluation.statuses.forEach((status) => {
+          const tr = document.createElement("tr");
+          const tdLabel = document.createElement("td");
+          tdLabel.textContent = status.label;
+          const tdDue = document.createElement("td");
+          tdDue.className = "due";
+          tdDue.textContent = status.due || "-";
+          const tdStatus = document.createElement("td");
+          tdStatus.appendChild(badge(status.status));
+          const tdNote = document.createElement("td");
+          tdNote.className = "small";
+          tdNote.textContent = status.note || "";
+          tr.appendChild(tdLabel);
+          tr.appendChild(tdDue);
+          tr.appendChild(tdStatus);
+          tr.appendChild(tdNote);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        cards.appendChild(table);
+        if (evaluation.deadlines.extensionWarnings.length) {
+          const warnings = document.createElement("ul");
+          warnings.className = "plain small";
+          evaluation.deadlines.extensionWarnings.forEach((warning) => {
+            const li = document.createElement("li");
+            li.textContent = warning;
+            warnings.appendChild(li);
+          });
+          cards.appendChild(warnings);
+        }
+      }
+
+      function renderRule() {
+        const box = $("rule-detail");
+        box.textContent = "";
+        const rule = ruleFor(state);
+        if (!rule) {
+          const p = document.createElement("p");
+          p.className = "muted small";
+          p.textContent = "Choose a jurisdiction to see the rule and where it was read from.";
+          box.appendChild(p);
+          return;
+        }
+        const cite = document.createElement("ul");
+        cite.className = "plain";
+        rule.citations.forEach((text) => {
+          const li = document.createElement("li");
+          li.textContent = text;
+          cite.appendChild(li);
+        });
+        box.appendChild(cite);
+
+        const sourceHead = document.createElement("p");
+        const strong = document.createElement("strong");
+        strong.textContent = "Read from primary text on " + rule.verifiedOn + ":";
+        sourceHead.appendChild(strong);
+        box.appendChild(sourceHead);
+        const sources = document.createElement("ul");
+        sources.className = "plain small";
+        rule.sources.forEach((source) => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = source.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = source.label;
+          li.appendChild(a);
+          sources.appendChild(li);
+        });
+        box.appendChild(sources);
+
+        if (rule.notes && rule.notes.length) {
+          const notesHead = document.createElement("p");
+          notesHead.style.marginTop = "10px";
+          const strong2 = document.createElement("strong");
+          strong2.textContent = "Limits of these numbers:";
+          notesHead.appendChild(strong2);
+          box.appendChild(notesHead);
+          const notes = document.createElement("ul");
+          notes.className = "plain small";
+          rule.notes.forEach((note) => {
+            const li = document.createElement("li");
+            li.textContent = note;
+            notes.appendChild(li);
+          });
+          box.appendChild(notes);
+        }
+      }
+
+      function render() {
+        readFormToState();
+        renderArtifacts();
+        renderEvents();
+        renderStatus();
+        renderRule();
+      }
+
+      // ---- events from the form ----
+      ["title", "jurisdiction", "request-type", "sent-date", "notes"].forEach((id) => {
+        $(id).addEventListener("input", () => { markDirty(); render(); });
+        $(id).addEventListener("change", () => { markDirty(); render(); });
+      });
+      $("as-of").addEventListener("input", renderStatus);
+      $("event-type").addEventListener("change", () => {
+        $("extended-field").hidden = $("event-type").value !== "extension-notice";
+      });
+
+      $("event-btn").addEventListener("click", () => {
+        const event = { type: $("event-type").value, date: $("event-date").value };
+        const summary = $("event-summary").value.trim();
+        if (summary) event.summary = summary;
+        if (event.type === "extension-notice" && $("event-extended").value) event.extendedDue = $("event-extended").value;
+        readFormToState();
+        const validation = E.validateCase(state);
+        if (!validation.ok) {
+          setMessage("event-message", "Fix these first: " + validation.errors.join("; "), "error");
+          return;
+        }
+        if (event.date < state.sentDate) {
+          setMessage("event-message", "The event date is before the date the request was sent.", "error");
+          return;
+        }
+        try {
+          state = E.appendEvent(state, event);
+        } catch (err) {
+          setMessage("event-message", err.message, "error");
+          return;
+        }
+        $("event-date").value = "";
+        $("event-summary").value = "";
+        $("event-extended").value = "";
+        setMessage("event-message", "Event added.", "ok");
+        markDirty();
+        render();
+      });
+
+      async function addArtifact(name, bytes, kind) {
+        try {
+          const artifact = await E.createArtifact({ name, bytes, kind });
+          state.artifacts.push(artifact);
+          markDirty();
+          render();
+          return artifact;
+        } catch (err) {
+          setMessage("artifact-message", "Could not hash " + name + ": " + err.message, "error");
+          return null;
+        }
+      }
+
+      $("artifact-files").addEventListener("change", async () => {
+        const kind = $("artifact-kind").value;
+        const files = Array.from($("artifact-files").files || []);
+        if (files.length === 0) return;
+        let added = 0;
+        for (const file of files) {
+          const bytes = await file.arrayBuffer();
+          if (await addArtifact(file.name, bytes, kind)) added += 1;
+        }
+        $("artifact-files").value = "";
+        if (added) setMessage("artifact-message", added + " file" + (added === 1 ? "" : "s") + " hashed and added.", "ok");
+      });
+
+      $("paste-btn").addEventListener("click", async () => {
+        const name = $("paste-name").value.trim();
+        const text = $("paste-text").value;
+        if (!name) {
+          setMessage("artifact-message", "Give the pasted text a name first.", "error");
+          return;
+        }
+        if (!text.trim()) {
+          setMessage("artifact-message", "There is no text to add.", "error");
+          return;
+        }
+        const artifact = await addArtifact(name + ".txt", text, $("artifact-kind").value);
+        if (artifact) {
+          $("paste-name").value = "";
+          $("paste-text").value = "";
+          setMessage("artifact-message", "Pasted text hashed and added (" + artifact.size + " bytes).", "ok");
+        }
+      });
+
+      // ---- case file open, save, new ----
+      $("save-btn").addEventListener("click", () => {
+        readFormToState();
+        const validation = E.validateCase(state);
+        if (!validation.ok) {
+          setMessage("file-message", "The case file cannot be saved yet: " + validation.errors.join("; "), "error");
+          return;
+        }
+        try {
+          const text = E.stringifyCase(state);
+          loadedHash = text;
+          download(safeFileStem(state.title) + ".case.json", text, "application/json;charset=utf-8");
+          dirty = false;
+          $("save-btn").textContent = "Save case file";
+          setMessage("file-message", "Case file downloaded.", "ok");
+        } catch (err) {
+          setMessage("file-message", err.message, "error");
+        }
+      });
+
+      $("open-btn").addEventListener("click", () => $("open-file").click());
+      $("open-file").addEventListener("change", async () => {
+        const file = ($("open-file").files || [])[0];
+        $("open-file").value = "";
+        if (!file) return;
+        // An opened file replaces the case on screen, so an unsaved case is asked about first, as "New case" asks.
+        if (dirty && !window.confirm("Discard the unsaved changes in this case and open \"" + file.name + "\"?")) {
+          setMessage("file-message", "Kept the unsaved case. \"" + file.name + "\" was not opened.", "");
+          return;
+        }
+        try {
+          const text = await file.text();
+          const parsed = E.parseCaseJson(text);
+          state = parsed;
+          loadedHash = text;
+          writeStateToForm();
+          clearPanelMessages();
+          resetEventForm();
+          dirty = false;
+          $("save-btn").textContent = "Save case file";
+          const known = Object.prototype.hasOwnProperty.call(RULES, state.jurisdiction);
+          setMessage("file-message", "Opened \"" + file.name + "\"." + (known ? "" : " Its jurisdiction \"" + state.jurisdiction + "\" has no verified rule in this file."), known ? "ok" : "error");
+          render();
+        } catch (err) {
+          setMessage("file-message", "That file is not a valid case file: " + (err.errors ? err.errors.join("; ") : err.message), "error");
+        }
+      });
+
+      $("new-btn").addEventListener("click", () => {
+        if (dirty && !window.confirm("Discard the unsaved changes in this case?")) return;
+        state = E.createCase();
+        loadedHash = "";
+        dirty = false;
+        $("save-btn").textContent = "Save case file";
+        writeStateToForm();
+        clearPanelMessages();
+        resetEventForm();
+        $("as-of").value = todayISO();
+        setMessage("file-message", "New case. Choose a jurisdiction and the date the request was sent.", "");
+        render();
+      });
+
+      // Closing or leaving the page with unsaved changes must be a choice, never an accident.
+      window.addEventListener("beforeunload", (event) => {
+        if (!dirty) return;
+        event.preventDefault();
+        event.returnValue = "";
+      });
+
+      // ---- exports ----
+      function currentEvaluation() {
+        readFormToState();
+        const validation = E.validateCase(state);
+        if (!validation.ok) throw new Error("The case needs attention first: " + validation.errors.join("; "));
+        const asOf = $("as-of").value || todayISO();
+        const evaluation = E.evaluateCase(state, RULES, asOf);
+        if (!evaluation.ok) throw new Error(evaluation.errors.join("; "));
+        return { asOf, evaluation };
+      }
+
+      $("export-packet-btn").addEventListener("click", () => {
+        try {
+          const { asOf } = currentEvaluation();
+          const packet = E.renderPacket(state, RULES, { asOf });
+          download(safeFileStem(state.title) + ".packet.md", packet, "text/markdown;charset=utf-8");
+          setMessage("export-message", "Case packet downloaded.", "ok");
+        } catch (err) {
+          setMessage("export-message", err.message, "error");
+        }
+      });
+
+      $("export-bundle-btn").addEventListener("click", async () => {
+        try {
+          const { asOf, evaluation } = currentEvaluation();
+          const packet = E.renderPacket(state, RULES, { asOf });
+          const content = {
+            bundleVersion: 1,
+            exportedAt: new Date().toISOString(),
+            asOf,
+            ruleVerifiedOn: RULES.verifiedOn,
+            notVerified: RULES.notVerified,
+            case: state,
+            rule: evaluation.rule,
+            evaluation: { deadlines: evaluation.deadlines, statuses: evaluation.statuses },
+            packet
+          };
+          const canonical = JSON.stringify(content);
+          content.bundleSha256 = await E.sha256Hex(canonical);
+          download(safeFileStem(state.title) + ".bundle.json", JSON.stringify(content, null, 2) + "\n", "application/json;charset=utf-8");
+          setMessage("export-message", "Evidence bundle downloaded. Bundle SHA-256 " + content.bundleSha256, "ok");
+        } catch (err) {
+          setMessage("export-message", err.message, "error");
+        }
+      });
+
+      renderNotVerifiedNote();
+      resetEventForm();
+      writeStateToForm();
+      render();
+    })();
+  </script>
+</body>
+</html>

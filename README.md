@@ -2,6 +2,8 @@
 
 A public, reusable, zero-PII legal template collection and client-side generator for exercising statutory data protection rights with **Anthropic** (Claude.ai, Claude Code, Anthropic Console/API, Claude for Work/Enterprise, and Non-User / Training Data).
 
+After you send a request, the offline **[Privacy Rights Case File](./case.html)** tracks deadlines, events, SHA-256 evidence hashes, and exports a packet for a regulator.
+
 > **Disclaimer:** These templates are provided for general informational purposes only and do not constitute legal advice. Review and adapt them to your specific circumstances or consult a qualified lawyer if you have a complex legal dispute.
 
 ---
