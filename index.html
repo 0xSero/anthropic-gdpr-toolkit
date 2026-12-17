@@ -428,6 +428,11 @@
             <td>Directly addresses Privacy Policy § 6 where flagged Trust &amp; Safety inputs/outputs are "disassociated" from user IDs yet remain re-identifiable for Terms/Usage Policy enforcement—legally still personal data.</td>
           </tr>
           <tr>
+            <td><strong>Right to Correct Inaccurate Personal Information</strong></td>
+            <td>CCPA § 1798.106; C.R.S. § 6-1-1306(1)(c); Tex. Bus. &amp; Com. Code § 541.051(b)(2); PIPA Art. 36</td>
+            <td>Asks for correction, as directed by the consumer and using commercially reasonable efforts, of inaccurate records such as identity details, organization membership, or a moderation or verification record wrongly attributed to the consumer.</td>
+          </tr>
+          <tr>
             <td><strong>Right to Erasure ("Right to be Forgotten")</strong></td>
             <td>EU/UK GDPR Art. 17(1) &amp; 17(3); CCPA § 1798.105; LGPD Art. 18(VI); PIPA Art. 36; revFADP Art. 32</td>
             <td>Strictly sequenced <strong>after</strong> DSAR export delivery; demands itemised statutory basis, strict quarantine, and exact purge date for any Art. 17(3) retention claim (e.g., tax invoices).</td>
@@ -527,6 +532,7 @@
         regulator: "California CPPA / State Attorney General",
         lawCitation: "the California Consumer Privacy Act as amended by the California Privacy Rights Act (Cal. Civ. Code §§ 1798.100–1798.199.100) (\"CCPA/CPRA\") and applicable US state consumer privacy and consumer health data statutes (including VCDPA, CPA, CTDPA, TDPSA, OCPA, UCPA, and Washington MHMDA RCW 19.373 where applicable)",
         accessCite: "Cal. Civ. Code §§ 1798.100, 1798.110 & 1798.115 (and state equivalents)",
+        correctionCite: "Cal. Civ. Code § 1798.106 (right to correct inaccurate personal information), C.R.S. § 6-1-1306(1)(c) and Tex. Bus. & Com. Code § 541.051(b)(2)",
         erasureCite: "Cal. Civ. Code § 1798.105 (Right to Delete) & state equivalents",
         objectCite: "Cal. Civ. Code §§ 1798.120–1798.121 (Opt-Out of Sharing/Targeted Ads & Limit Sensitive Personal Information), Washington MHMDA (if health integrations apply), and Anthropic Privacy Policy Section 4",
         notifyCite: "Cal. Civ. Code § 1798.105(c) (notification to all service providers, contractors, and third parties)",
@@ -585,7 +591,8 @@
         lawCitation: "the Republic of Korea Personal Information Protection Act (\"PIPA\") and Section 11 (Republic of Korea Supplemental Disclosures) of Anthropic's Privacy Policy",
         accessCite: "Article 35 PIPA (Right of Access) & Article 35-2 (Data Transmission)",
         erasureCite: "Article 36 PIPA (Correction and Erasure of Personal Information)",
-        objectCite: "Article 37 PIPA (Suspension of Processing) & Article 28-8 PIPA (Refusal of Overseas Transfer)",
+        objectCite: "Article 37 PIPA (Suspension of Processing) & Article 28-8 PIPA (Cross-border transfer of personal information)",
+        objectExtra: "\n  - Cross-border transfers (PIPA Article 28-8): state which paragraph of Article 28-8(1) each transfer of my personal information relies on and the particulars listed in Article 28-8(2); where a transfer relies on my consent, tell me the method and procedure for refusing it and the effect of such refusal (Article 28-8(2)5).",
         notifyCite: "Articles 26 & 36 PIPA (notification to delegatees and overseas recipients; the delegatees and recipients named in Section 11 of Anthropic's Privacy Policy are listed below)",
         namedRecipients: "identity verification vendor Persona (privacy@withpersona.com), Korea Credit Bureau (fraud and abuse detection and identity verification), and Kim & Chang (anthropic_privacy@kimchang.com; assisting Anthropic Korea, Limited with domestic representative duties)",
         exemptionCite: "Article 36(1) proviso PIPA",
@@ -956,7 +963,7 @@ Please also disclose in writing:
   (c) For each category, the retention period that applies and the date on which it ends. Anthropic publishes the following periods ("How long do you store my data?", July 1, 2026): deleted conversations are removed from back-end storage within 30 days; chats and coding sessions used to improve Claude may be kept in de-identified form for up to 5 years in model training pipelines; where a chat or session is flagged by automated trust and safety systems as violating the Usage Policy, inputs and outputs are kept for up to 2 years and trust and safety classification scores for up to 7 years; Feedback data is kept for 5 years. Please confirm which of these apply to my data, and the lawful basis for any longer retention;
   (d) Sources of any personal data not collected directly from me;
   (e) Existence and meaningful logic of any automated decision-making or profiling (including Trust & Safety / fraud scoring);
-  (f) Exact legal safeguards for international data transfers (e.g., adequacy decisions, EU Standard Contractual Clauses, UK IDTA/Addendum).
+  (f) Exact legal safeguards for international data transfers (e.g., adequacy decisions, EU Standard Contractual Clauses, UK IDTA/Addendum).${j.correctionCite ? `\nCORRECTION OF INACCURATE PERSONAL INFORMATION (${j.correctionCite}): Where the export or your records show inaccurate personal information about me, I request its correction as I direct; you must use commercially reasonable efforts to correct it, and I ask for written confirmation of each correction.` : ""}
 ` : "";
 
       const objectNum = mode === "erasure" ? "2" : "4";
@@ -965,7 +972,7 @@ ${objectNum}. IMMEDIATE OBJECTION, CONSENT WITHDRAWAL & RESTRICTION (${j.objectC
 Effective immediately:
   - I object to all processing of my personal data for AI model training, safety classifier training, model evaluation, product improvement, profiling, and direct marketing / targeted advertising.
   - I withdraw any optional consent previously given (including model training opt-in, audio/dictation sharing, feedback sharing, or connected health-app integrations).
-  - I require immediate restriction / suspension of non-essential processing pending full completion of this notice.
+  - I require immediate restriction / suspension of non-essential processing pending full completion of this notice.${j.objectExtra || ""}
 `;
 
       const erasureNum = mode === "erasure" ? "3" : "5";
