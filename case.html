@@ -305,9 +305,10 @@
         const count = RULES.notVerified.length;
         const words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
         const names = RULES.notVerified.map((item) => item.name).join(", ").replace(/, ([^,]*)$/, " and $1");
-        $("not-verified-note").textContent =
-          "Each deadline rule carries the primary text it was read from on " + RULES.verifiedOn + ". " +
-          (count < words.length ? words[count] : String(count)) + " laws could not be read from an official source and are not included: " + names + ".";
+        $("not-verified-note").textContent = count === 0
+          ? "Each deadline rule carries the primary text it was read from and the day it was read (" + RULES.verifiedOn + "). Every law checked for this file could be read from an official source."
+          : "Each deadline rule carries the primary text it was read from and the day it was read (" + RULES.verifiedOn + "). " +
+            (count < words.length ? words[count] : String(count)) + " laws could not be read from an official source and are not included: " + names + ".";
       }
 
       // A different case must not inherit the last case's confirmations or error lines.

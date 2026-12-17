@@ -58,6 +58,9 @@
   const KR_DECREE = { label: "Enforcement Decree of the PIPA, Presidential Decree No. 36671 (KLRI English text)", url: "https://elaw.klri.re.kr/eng_service/lawViewContent.do?hseq=75279" };
   const AU_APP12 = { label: "OAIC, Australian Privacy Principles Guidelines, chapter 12 (APP 12), paras 12.66-12.67", url: "https://www.oaic.gov.au/privacy/australian-privacy-principles/australian-privacy-principles-guidelines/chapter-12-app-12-access-to-personal-information" };
   const CA_PIPEDA_8 = { label: "PIPEDA s. 8 (Justice Laws; Wayback capture of 2026-08-09)", url: "https://web.archive.org/web/20260809160059/https://laws-lois.justice.gc.ca/eng/acts/P-8.6/section-8.html" };
+  const TX_HB4 = { label: "Texas H.B. 4, 88th Legislature, enrolled text (Texas Legislature Online); codified as Bus. & Com. Code ch. 541", url: "https://capitol.texas.gov/tlodocs/88R/billtext/html/HB00004F.HTM" };
+  const CT_PA2215 = { label: "Connecticut Public Act 22-15, An Act Concerning Personal Data Privacy and Online Monitoring (Connecticut General Assembly)", url: "https://www.cga.ct.gov/2022/act/pa/pdf/2022PA-00015-R00SB-00006-PA.PDF" };
+  const UT_203 = { label: "Utah Code s. 13-61-203, text effective 2023-12-31 (Utah Legislature)", url: "https://le.utah.gov/xcode/Title13/Chapter61/C13-61-S203_2022050420231231.html" };
 
   const ROLL_OVER_NOTE = "If the last day falls on a Saturday, Sunday or public holiday, the controller has until the next working day. This file does not roll dates and does not know public holidays.";
   const BUSINESS_DAY_NOTE = "Business days are counted as Monday to Friday only; public holidays are not known.";
@@ -229,6 +232,74 @@
         "Responses are free of charge up to twice annually per consumer (RCW 19.373.040(1)(f))."
       ]
     },
+    "us-tx-tdpsa": {
+      key: "us-tx-tdpsa",
+      label: "United States, Texas: Data Privacy and Security Act",
+      citations: [
+        "Tex. Bus. & Com. Code s. 541.052(b): respond without undue delay and not later than the 45th day after the date of receipt of the request; may be extended once by an additional 45 days when reasonably necessary, with notice within the initial 45-day response period and the reason",
+        "Tex. Bus. & Com. Code s. 541.052(c): if declining, inform the consumer not later than the 45th day after receipt of the request, with the justification and instructions on how to appeal under s. 541.053",
+        "Tex. Bus. & Com. Code s. 541.053(a), (c), (d): appeal within a reasonable period of time after the consumer's receipt of the decision; the controller informs the consumer in writing of any action taken or not taken not later than the 60th day after the date of receipt of the appeal; if the appeal is denied, the controller provides the online mechanism through which the consumer may contact the attorney general"
+      ],
+      response: { days: 45 },
+      extension: { days: 45, noticeWithin: { days: 45 } },
+      appeal: {
+        consumerWindowDays: null,
+        consumerWindowNote: "You may appeal within a reasonable period of time after receiving the decision (s. 541.053(a)); the statute sets no number of days.",
+        responseDays: 60
+      },
+      complaint: "Texas Attorney General, through the online mechanism the controller must give you if the appeal is denied (s. 541.053(d)).",
+      sources: [TX_HB4],
+      verifiedOn: VERIFIED_ON,
+      notes: [
+        "Enacted as H.B. 4 of the 88th Legislature (2023); the chapter took effect July 1, 2024.",
+        "Information in response to a request is free of charge at least twice annually per consumer (s. 541.052(d))."
+      ]
+    },
+    "us-ct-ctdpa": {
+      key: "us-ct-ctdpa",
+      label: "United States, Connecticut: Connecticut Data Privacy Act",
+      citations: [
+        "Public Act 22-15 s. 4(c)(1): respond without undue delay and not later than forty-five days after receipt of the request; may extend by forty-five additional days when reasonably necessary, provided the consumer is informed of the extension within the initial forty-five-day response period and of the reason",
+        "Public Act 22-15 s. 4(c)(2): if declining, inform the consumer not later than forty-five days after receipt of the request, with the justification and instructions for how to appeal the decision",
+        "Public Act 22-15 s. 4(d): appeal within a reasonable period of time after the consumer's receipt of the decision; not later than sixty days after receipt of an appeal the controller informs the consumer in writing of any action taken or not taken, with a written explanation of the reasons; if the appeal is denied, the controller provides an online mechanism, if available, or other method through which the consumer may contact the Attorney General"
+      ],
+      response: { days: 45 },
+      extension: { days: 45, noticeWithin: { days: 45 } },
+      appeal: {
+        consumerWindowDays: null,
+        consumerWindowNote: "You may appeal within a reasonable period of time after receiving the decision; the statute sets no number of days.",
+        responseDays: 60
+      },
+      complaint: "Connecticut Attorney General, through the mechanism the controller must give you if the appeal is denied.",
+      sources: [CT_PA2215],
+      verifiedOn: VERIFIED_ON,
+      notes: [
+        "The Connecticut Data Privacy Act took effect July 1, 2023.",
+        "Information in response to a request is free of charge once per consumer during any twelve-month period (s. 4(c)(3))."
+      ]
+    },
+    "us-ut-ucpa": {
+      key: "us-ut-ucpa",
+      label: "United States, Utah: Utah Consumer Privacy Act",
+      citations: [
+        "Utah Code s. 13-61-203(2): within 45 days after the day on which the controller receives a request, take action on it and inform the consumer of any action taken; may extend once the initial 45-day period by an additional 45 days if reasonably necessary due to the complexity of the request or the volume of requests; before the initial period expires, inform the consumer of the extension, its length and the reasons",
+        "Utah Code s. 13-61-203(3): if the controller chooses not to take action, inform the consumer of the reasons within 45 days after the day on which the request is received"
+      ],
+      response: { days: 45 },
+      extension: { days: 45, noticeWithin: { days: 45 } },
+      appeal: {
+        consumerWindowDays: null,
+        consumerWindowNote: "The Utah act has no appeal step with the controller; the controller must only give its reasons for not acting within 45 days.",
+        responseDays: null
+      },
+      complaint: "Utah Division of Consumer Protection, which takes consumer complaints (Utah Code s. 13-61-401).",
+      sources: [UT_203],
+      verifiedOn: VERIFIED_ON,
+      notes: [
+        "The act took effect December 31, 2023.",
+        "No fee for a first request within a 12-month period; a controller may charge or refuse requests that are excessive, repetitive, technically infeasible or manifestly unfounded and bears the burden of showing it (s. 13-61-203(4))."
+      ]
+    },
     "ch-fadp": {
       key: "ch-fadp",
       label: "Switzerland: Federal Act on Data Protection (revFADP)",
@@ -341,11 +412,8 @@
     }
   };
 
-  const notVerified = [
-    { name: "Texas Data Privacy and Security Act", reason: "statutes.capitol.texas.gov returned only the site's application shell on " + VERIFIED_ON + ", with no section text." },
-    { name: "Connecticut Data Privacy Act", reason: "The statute page on www.cga.ct.gov did not answer on " + VERIFIED_ON + "." },
-    { name: "Utah Consumer Privacy Act", reason: "le.utah.gov returned only site navigation on " + VERIFIED_ON + ", with no section text." }
-  ];
+  // Empty since the enacted texts of Texas, Connecticut and Utah were read on 2026-12-16.
+  const notVerified = [];
 
   // Metadata travels with the map without becoming a jurisdiction key.
   Object.defineProperty(rules, "verifiedOn", { value: VERIFIED_ON, enumerable: false });

@@ -31,7 +31,8 @@ test("every deadline rule validates in the engine and carries its sources", () =
   const keys = Object.keys(rules);
   assert.deepEqual(keys.sort(), [
     "au-privacy-act", "br-lgpd", "ca-pipeda", "ch-fadp", "eu-gdpr", "kr-pipa",
-    "uk-gdpr", "us-ca-ccpa", "us-co-cpa", "us-or-ocpa", "us-va-vcdpa", "us-wa-mhmda"
+    "uk-gdpr", "us-ca-ccpa", "us-co-cpa", "us-ct-ctdpa", "us-or-ocpa", "us-tx-tdpsa", "us-ut-ucpa",
+    "us-va-vcdpa", "us-wa-mhmda"
   ]);
   for (const key of keys) {
     const rule = rules[key];
@@ -51,9 +52,7 @@ test("every deadline rule validates in the engine and carries its sources", () =
   assert.equal(rules.verifiedOn, "2026-12-16");
   assert.equal(Object.keys(rules).includes("verifiedOn"), false, "metadata is not a jurisdiction key");
   // Only laws whose text could not be read from an official source are listed, each with its reason.
-  assert.deepEqual(rules.notVerified.map((item) => item.name), [
-    "Texas Data Privacy and Security Act", "Connecticut Data Privacy Act", "Utah Consumer Privacy Act"
-  ]);
+  assert.deepEqual(rules.notVerified, []);
   for (const item of rules.notVerified) assert.match(item.reason, /2026-12-16/, item.name + ": reason is dated");
 });
 
@@ -95,6 +94,12 @@ test("pinpoints read from primary text on 2026-12-16 stay in the table", () => {
   // Australia: the OAIC's own citation for an organisation.
   assert.match(text("au-privacy-act", "citations"), /APP 12\.4\(a\)\(ii\)/);
   assert.match(text("au-privacy-act", "citations"), /12\.67/);
+  // Texas, Connecticut and Utah: read on 2026-12-16 from the enacted texts.
+  assert.match(text("us-tx-tdpsa", "citations"), /s\. 541\.052\(b\)/);
+  assert.match(text("us-tx-tdpsa", "citations"), /s\. 541\.053/);
+  assert.match(text("us-ct-ctdpa", "citations"), /Public Act 22-15 s\. 4\(c\)\(1\)/);
+  assert.match(text("us-ut-ucpa", "citations"), /13-61-203\(2\)/);
+  assert.equal(rules["us-ut-ucpa"].appeal.responseDays, null, "Utah has no appeal step");
   // PIPEDA: the alternative-format extension is stated, not flattened away.
   assert.match(text("ca-pipeda", "notes"), /s\. 8\(4\)\(b\)/);
   assert.match(text("ca-pipeda", "citations"), /deemed a refusal/);
@@ -110,6 +115,9 @@ test("the deadline dates follow the verified rules", () => {
     "us-va-vcdpa": { acknowledgementDue: null, responseDue: "2027-03-17", extensionNoticeDue: "2027-03-17", extensionMaxDue: "2027-05-01" },
     "us-or-ocpa": { acknowledgementDue: null, responseDue: "2027-03-17", extensionNoticeDue: "2027-03-17", extensionMaxDue: "2027-05-01" },
     "us-co-cpa": { acknowledgementDue: null, responseDue: "2027-03-17", extensionNoticeDue: "2027-03-17", extensionMaxDue: "2027-05-01" },
+    "us-tx-tdpsa": { acknowledgementDue: null, responseDue: "2027-03-17", extensionNoticeDue: "2027-03-17", extensionMaxDue: "2027-05-01" },
+    "us-ct-ctdpa": { acknowledgementDue: null, responseDue: "2027-03-17", extensionNoticeDue: "2027-03-17", extensionMaxDue: "2027-05-01" },
+    "us-ut-ucpa": { acknowledgementDue: null, responseDue: "2027-03-17", extensionNoticeDue: "2027-03-17", extensionMaxDue: "2027-05-01" },
     "us-wa-mhmda": { acknowledgementDue: null, responseDue: "2027-03-17", extensionNoticeDue: "2027-03-17", extensionMaxDue: "2027-05-01" },
     "ch-fadp": { acknowledgementDue: null, responseDue: "2027-03-02", extensionNoticeDue: null, extensionMaxDue: null },
     "br-lgpd": { acknowledgementDue: null, responseDue: "2027-02-15", extensionNoticeDue: null, extensionMaxDue: null },
@@ -170,8 +178,8 @@ test("UK: an extension must be notified within the first month and cannot run pa
   assert.equal(noExtension.statuses.find((s) => s.key === "extension-notice").status, "window-closed");
 });
 
-test("Virginia, Oregon and Colorado: an appeal must be answered within the statute's period", () => {
-  for (const [key, days] of [["us-va-vcdpa", 60], ["us-or-ocpa", 45], ["us-co-cpa", 45]]) {
+test("Virginia, Oregon, Colorado, Texas and Connecticut: an appeal must be answered within the statute's period", () => {
+  for (const [key, days] of [["us-va-vcdpa", 60], ["us-or-ocpa", 45], ["us-co-cpa", 45], ["us-tx-tdpsa", 60], ["us-ct-ctdpa", 60]]) {
     let state = engine.appendEvent(minimalCase(key), { type: "response", date: "2027-02-20", summary: "Refusal: request could not be verified" });
     const refused = engine.evaluateCase(state, rules, "2027-02-21");
     const appeal = refused.statuses.find((s) => s.key === "appeal");
@@ -229,9 +237,9 @@ test("every rule renders a packet that states its sources", () => {
 });
 
 test("an unknown jurisdiction is rejected, never defaulted", () => {
-  const result = engine.evaluateCase(minimalCase("us-tx-tdpsa"), rules, SENT);
+  const result = engine.evaluateCase(minimalCase("us-fl-fipa"), rules, SENT);
   assert.equal(result.ok, false);
-  assert.match(result.errors[0], /No deadline rule for jurisdiction: us-tx-tdpsa/);
+  assert.match(result.errors[0], /No deadline rule for jurisdiction: us-fl-fipa/);
 });
 
 test("classic browser load exposes the same map as a global without CommonJS", () => {
