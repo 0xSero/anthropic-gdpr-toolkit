@@ -49,8 +49,8 @@ If Anthropic claims any narrow statutory exemption under Article 17(3) (e.g., ma
 5. THIRD-PARTY & SUB-PROCESSOR NOTIFICATION (ARTICLE 19)
 Pursuant to Article 19 GDPR, please notify every recipient and sub-processor to whom my personal data has been disclosed—including identity verification vendor Persona (privacy@withpersona.com), billing/payment providers where permitted by law, cloud hosts, and support/analytics platforms—of this erasure request, and confirm those notifications in writing.
 
-6. STATUTORY DEADLINE (ARTICLE 12(3))
-Please confirm receipt with a reference number and provide written confirmation of completed erasure within one (1) calendar month (no later than [DATE + 1 CALENDAR MONTH]). Non-compliance will be escalated to the UK ICO, the Irish DPC, and/or my local supervisory authority under Article 77 GDPR.
+6. STATUTORY DEADLINE (ARTICLE 12(3) EU GDPR; ARTICLES 12(3) & 12A UK GDPR)
+Please confirm receipt with a reference number and provide written confirmation of completed erasure without undue delay and in any event within one (1) calendar month (no later than [DATE + 1 CALENDAR MONTH]) — under Article 12(3) EU GDPR, and under Articles 12(3) and 12A UK GDPR from the latest of your receipt of this request, your receipt of any information you request to confirm my identity, and payment of any fee. Non-compliance will be escalated to you as a complaint under section 164A of the Data Protection Act 2018 (UK), to the UK ICO, the Irish DPC, and/or my local supervisory authority under Article 77 GDPR.
 
 Yours faithfully,
 
