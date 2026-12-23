@@ -4,7 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Anthropic Privacy Rights</title>
-  <link rel="stylesheet" href="/_/kit.css" />
   <style>
     :root {
       --bg: #171717;
@@ -109,6 +108,7 @@
       gap: 12px;
       margin-bottom: 14px;
     }
+    .form-grid[hidden] { display: none; }
     .field label {
       display: block;
       font-size: 0.78rem;
@@ -291,7 +291,7 @@
 
       <div class="form-grid">
         <div class="field">
-          <label for="jurisdiction">Jurisdiction / Law</label>
+          <label for="jurisdiction" id="jurisdiction-label">Jurisdiction / Law</label>
           <select id="jurisdiction">
             <option value="uk_eu">UK GDPR (DPA 2018) &amp; EU GDPR</option>
             <option value="eu">EU / EEA GDPR (Reg. 2016/679)</option>
@@ -310,6 +310,8 @@
             <option value="dsar">Access &amp; Portability Only (Keep Account)</option>
             <option value="erasure">Right to be Forgotten / Takedown Only</option>
             <option value="escalate">Non-Compliance Appeal &amp; Regulator Escalation</option>
+            <option value="training">Non-User / Training Data Request (Non-User Privacy Policy)</option>
+            <option value="health">Washington MHMDA Consumer Health Data Request (RCW 19.373)</option>
           </select>
         </div>
         <div class="field">
@@ -329,7 +331,7 @@
           <input id="full-name" type="text" placeholder="[YOUR FULL NAME]" autocomplete="off" />
         </div>
         <div class="field">
-          <label for="primary-email">Primary Account Email (optional)</label>
+          <label for="primary-email" id="primary-email-label">Primary Account Email (optional)</label>
           <input id="primary-email" type="text" placeholder="[PRIMARY EMAIL ADDRESS]" autocomplete="off" />
         </div>
         <div class="field">
@@ -347,6 +349,40 @@
         <div class="field">
           <label for="req-date">Request Date</label>
           <input id="req-date" type="date" />
+        </div>
+      </div>
+
+      <div class="form-grid" id="training-fields" hidden>
+        <div class="field">
+          <label for="td-urls">Source URL(s) or dataset(s) concerned (optional)</label>
+          <input id="td-urls" type="text" placeholder="[URL(S) WHERE YOUR DATA APPEARS OR WAS SOURCED]" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="td-prompt">Prompt used (optional)</label>
+          <input id="td-prompt" type="text" placeholder="[THE PROMPT USED - OR DELETE LINE]" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="td-response">Response that reproduced your data (optional)</label>
+          <input id="td-response" type="text" placeholder="[DETAILS OF THE RESPONSE THAT SHOWS YOUR PERSONAL DATA]" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="td-data">The personal data concerned (optional)</label>
+          <input id="td-data" type="text" placeholder="[DESCRIBE THE PERSONAL DATA CONCERNED]" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="form-grid" id="health-fields" hidden>
+        <div class="field">
+          <label for="hd-app">Connected health app / device / integration (optional)</label>
+          <input id="hd-app" type="text" placeholder="[APP, DEVICE, OR INTEGRATION - OR DELETE LINE]" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="hd-data">Consumer health data categories concerned (optional)</label>
+          <input id="hd-data" type="text" placeholder="[CATEGORIES OF CONSUMER HEALTH DATA CONCERNED - OR 'ALL']" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="hd-context">Conversation, date, or other locating details (optional)</label>
+          <input id="hd-context" type="text" placeholder="[CONVERSATION / DATE / DETAILS HELPING LOCATE THE DATA]" autocomplete="off" />
         </div>
       </div>
 
@@ -384,12 +420,17 @@
           <tr>
             <td><strong>Right of Access &amp; Portability</strong></td>
             <td>EU/UK GDPR Arts. 15 &amp; 20; CCPA §§ 1798.100, 1798.110; LGPD Art. 18; PIPA Art. 35; revFADP Art. 25; APP 12; PIPEDA Pr. 4.9</td>
-            <td>Covers all Section 1 categories: Identity/Contact, indirect IDs (<code>USER12345</code>), Payment, Inputs/Outputs (Claude.ai, Claude Code, agentic sessions, audio), full conversations stored as <strong>Feedback</strong>, Study Participation Data, Persona KYC, and Non-User training data.</td>
+            <td>Covers all Section 1 categories: Identity/Contact, indirect IDs (<code>USER12345</code>), Payment, Inputs/Outputs (Claude.ai, Claude Code, agentic sessions, audio), full conversations stored as <strong>Feedback</strong>, Study Participation Data, Communication Information, Verification Data (including Persona records), and Non-User training data.</td>
           </tr>
           <tr>
             <td><strong>Pseudonymised / Disassociated Data</strong></td>
             <td>EU/UK GDPR Art. 4(5) &amp; Recital 26</td>
             <td>Directly addresses Privacy Policy § 6 where flagged Trust &amp; Safety inputs/outputs are "disassociated" from user IDs yet remain re-identifiable for Terms/Usage Policy enforcement—legally still personal data.</td>
+          </tr>
+          <tr>
+            <td><strong>Right to Correct Inaccurate Personal Information</strong></td>
+            <td>CCPA § 1798.106; C.R.S. § 6-1-1306(1)(c); Tex. Bus. &amp; Com. Code § 541.051(b)(2); PIPA Art. 36</td>
+            <td>Asks for correction, as directed by the consumer and using commercially reasonable efforts, of inaccurate records such as identity details, organization membership, or a moderation or verification record wrongly attributed to the consumer.</td>
           </tr>
           <tr>
             <td><strong>Right to Erasure ("Right to be Forgotten")</strong></td>
@@ -407,9 +448,24 @@
             <td>Requires notifying all processors/sub-processors including identity verification vendor <strong>Persona</strong> (<code>privacy@withpersona.com</code>) and assisting Organization Admins on Enterprise/API accounts.</td>
           </tr>
           <tr>
+            <td><strong>Non-User / Training Data Requests</strong></td>
+            <td>EU/UK GDPR Arts. 14, 15, 16, 17 &amp; 21; Non-User Privacy Policy § 5</td>
+            <td>Collects what Anthropic's training-data article (July 8, 2026) asks for: your name, email address, screenshots or details of the response, the prompt used, and the URLs referenced. Then asks the Article 14 questions: source, purposes, legal basis, recipients and retention.</td>
+          </tr>
+          <tr>
+            <td><strong>Published Retention Periods</strong></td>
+            <td>EU/UK GDPR Arts. 13(2)(a), 14(2)(a) &amp; 15</td>
+            <td>Names the periods Anthropic publishes ("How long do you store my data?", July 1, 2026): 30 days for deleted conversations, up to 5 years de-identified in training pipelines, up to 2 years for flagged inputs and outputs, up to 7 years for trust and safety classification scores, 5 years for Feedback. Asks which apply to your data and when each ends.</td>
+          </tr>
+          <tr>
+            <td><strong>Washington MHMDA Consumer Health Data</strong></td>
+            <td>RCW 19.373.020–.040, .070 &amp; .090; Anthropic Consumer Health Data Privacy Policy §§ 1–4 (effective Jan 12, 2026)</td>
+            <td>Confirm/access plus the list of third parties and affiliates with contact details; withdraw consent; delete including backups (delay max six months) with notice to recipients; policy disclosures; 45-day response (one 45-day extension), free twice annually, an appeal answered in writing within 45 days, Washington Attorney General enforcement.</td>
+          </tr>
+          <tr>
             <td><strong>Statutory Deadlines, Appeals &amp; Escalation</strong></td>
-            <td>EU/UK GDPR Arts. 12(3)–(4), 77 &amp; 79; 11 CCR § 7021; LGPD Art. 19</td>
-            <td>1 calendar month (EU/UK GDPR), 45 days (CCPA), 30 days (CH/AU/CA), 15 days (BR), 10 days (KR); cites Privacy Policy § 4 appeal route (<code>privacy@anthropic.com</code>) and relevant regulators.</td>
+            <td>EU GDPR Arts. 12(3)–(4), 77 &amp; 79; UK GDPR Arts. 12, 12A &amp; 77; DPA 2018 ss. 164A–165; 11 CCR § 7021; LGPD Art. 19</td>
+            <td>1 calendar month (EU GDPR Art. 12(3); UK GDPR Art. 12A), 45 days (CCPA), 30 days (CH/AU/CA), 15 days (BR), 10 days (KR); cites Privacy Policy § 4 appeal route (<code>privacy@anthropic.com</code>) and relevant regulators. For the UK, a refusal must also point to the right to complain to the controller under DPA 2018 s. 164A.</td>
           </tr>
         </tbody>
       </table>
@@ -427,16 +483,21 @@
         controllerHtml: "<strong>Anthropic Ireland, Limited</strong> (Dublin 4, Ireland)<br/>&amp; Anthropic, PBC (San Francisco, CA)",
         controllerLines: "  - Anthropic Ireland, Limited, 6th Floor, South Bank House, Barrow Street, Dublin 4, D04 TR29, Ireland\n  - Anthropic, PBC, 548 Market Street, PMB 90375, San Francisco, CA 94104, United States",
         deadlineDays: 30,
-        deadlineLabel: "1 calendar month (Art. 12(3))",
+        deadlineLabel: "1 calendar month (EU GDPR Art. 12(3); UK GDPR Art. 12A)",
+        deadlineNote: "UK GDPR: the month runs from the latest of receipt of this request, of any information requested to confirm identity, or of any fee (Art. 12A(2)). An end date on a weekend or public holiday moves to the next working day.",
         regulator: "UK ICO (ico.org.uk) & Irish DPC (dataprotection.ie)",
+        trainingCite: "Articles 14, 15, 16, 17 and 21 of the EU GDPR and the UK GDPR (information to be provided where personal data have not been obtained from the data subject, access, rectification, erasure and objection)",
         lawCitation: "the UK General Data Protection Regulation (UK GDPR), the UK Data Protection Act 2018 (DPA 2018), and the EU General Data Protection Regulation (Regulation (EU) 2016/679) (\"GDPR\")",
         accessCite: "Article 15(1)–(3) & Article 20(1) GDPR (free of charge under Article 12(5))",
         erasureCite: "Article 17(1) GDPR (including grounds (a), (b), (c), and (d))",
         objectCite: "Article 21(1)–(2), Article 7(3), and Article 18(1) GDPR",
         notifyCite: "Article 19 GDPR",
         exemptionCite: "Article 17(3) GDPR",
-        deadlineClause: "Under Article 12(3) GDPR, you are required to act without undue delay and in any event within one (1) calendar month of receipt",
-        escalationClause: "lodge formal complaints with the UK Information Commissioner's Office (ICO — ico.org.uk) and/or the Irish Data Protection Commission (DPC — dataprotection.ie, Lead Supervisory Authority for Anthropic Ireland, Limited) under Article 77 GDPR, and pursue judicial remedies under Article 79"
+        deadlineClause: "Under Article 12(3) EU GDPR and Articles 12(3) and 12A UK GDPR, you are required to act without undue delay and in any event before the end of the applicable time period, being one (1) calendar month from the relevant time",
+        clockNote: "For UK GDPR purposes the applicable time period begins with the latest of your receipt of this request, your receipt of any information you request to confirm my identity, and payment of any fee (Article 12A(2)). I have given my account identifiers above so that identity verification does not delay that start.",
+        clarificationNote: "If you reasonably require further information to identify the information or processing activities to which my Article 15 request relates, please tell me in writing the date on which you ask for it, since the time until you receive that information does not count towards the applicable time period (Article 12A(5)).",
+        controllerComplaint: "  [UK GDPR] This is also a complaint to the controller under section 164A of the Data Protection Act 2018; you must acknowledge receipt of it within 30 days and respond without undue delay (section 164A(3)-(4)).\n",
+        escalationClause: "make a complaint to you as controller under section 164A of the Data Protection Act 2018 (where the UK GDPR applies), lodge formal complaints with the UK Information Commissioner's Office (ICO — ico.org.uk) under section 165 of that Act and/or the Irish Data Protection Commission (DPC — dataprotection.ie, Lead Supervisory Authority for Anthropic Ireland, Limited) under Article 77 GDPR, and pursue judicial remedies under Article 79"
       },
       eu: {
         label: "EU GDPR (Regulation (EU) 2016/679)",
@@ -447,7 +508,9 @@
         controllerLines: "  - Anthropic Ireland, Limited, 6th Floor, South Bank House, Barrow Street, Dublin 4, D04 TR29, Ireland\n  - Anthropic, PBC, 548 Market Street, PMB 90375, San Francisco, CA 94104, United States",
         deadlineDays: 30,
         deadlineLabel: "1 calendar month (Art. 12(3))",
+        deadlineNote: "If the date falls on a weekend or public holiday, the deadline moves to the next working day (EDPB Guidelines 01/2022, section 5.3).",
         regulator: "Irish DPC (Lead Authority) & Local EU DPA",
+        trainingCite: "Articles 14, 15, 16, 17 and 21 of the EU GDPR (information to be provided where personal data have not been obtained from the data subject, access, rectification, erasure and objection)",
         lawCitation: "the European Union General Data Protection Regulation (Regulation (EU) 2016/679) (\"EU GDPR\")",
         accessCite: "Article 15(1)–(3) & Article 20(1) EU GDPR (free of charge under Article 12(5))",
         erasureCite: "Article 17(1) EU GDPR (including grounds (a), (b), (c), and (d))",
@@ -469,6 +532,7 @@
         regulator: "California CPPA / State Attorney General",
         lawCitation: "the California Consumer Privacy Act as amended by the California Privacy Rights Act (Cal. Civ. Code §§ 1798.100–1798.199.100) (\"CCPA/CPRA\") and applicable US state consumer privacy and consumer health data statutes (including VCDPA, CPA, CTDPA, TDPSA, OCPA, UCPA, and Washington MHMDA RCW 19.373 where applicable)",
         accessCite: "Cal. Civ. Code §§ 1798.100, 1798.110 & 1798.115 (and state equivalents)",
+        correctionCite: "Cal. Civ. Code § 1798.106 (right to correct inaccurate personal information), C.R.S. § 6-1-1306(1)(c) and Tex. Bus. & Com. Code § 541.051(b)(2)",
         erasureCite: "Cal. Civ. Code § 1798.105 (Right to Delete) & state equivalents",
         objectCite: "Cal. Civ. Code §§ 1798.120–1798.121 (Opt-Out of Sharing/Targeted Ads & Limit Sensitive Personal Information), Washington MHMDA (if health integrations apply), and Anthropic Privacy Policy Section 4",
         notifyCite: "Cal. Civ. Code § 1798.105(c) (notification to all service providers, contractors, and third parties)",
@@ -527,8 +591,10 @@
         lawCitation: "the Republic of Korea Personal Information Protection Act (\"PIPA\") and Section 11 (Republic of Korea Supplemental Disclosures) of Anthropic's Privacy Policy",
         accessCite: "Article 35 PIPA (Right of Access) & Article 35-2 (Data Transmission)",
         erasureCite: "Article 36 PIPA (Correction and Erasure of Personal Information)",
-        objectCite: "Article 37 PIPA (Suspension of Processing) & Article 28-8 PIPA (Refusal of Overseas Transfer)",
-        notifyCite: "Articles 26 & 36 PIPA (notification to delegatees and overseas recipients including Persona)",
+        objectCite: "Article 37 PIPA (Suspension of Processing) & Article 28-8 PIPA (Cross-border transfer of personal information)",
+        objectExtra: "\n  - Cross-border transfers (PIPA Article 28-8): state which paragraph of Article 28-8(1) each transfer of my personal information relies on and the particulars listed in Article 28-8(2); where a transfer relies on my consent, tell me the method and procedure for refusing it and the effect of such refusal (Article 28-8(2)5).",
+        notifyCite: "Articles 26 & 36 PIPA (notification to delegatees and overseas recipients; the delegatees and recipients named in Section 11 of Anthropic's Privacy Policy are listed below)",
+        namedRecipients: "identity verification vendor Persona (privacy@withpersona.com), Korea Credit Bureau (fraud and abuse detection and identity verification), and Kim & Chang (anthropic_privacy@kimchang.com; assisting Anthropic Korea, Limited with domestic representative duties)",
         exemptionCite: "Article 36(1) proviso PIPA",
         deadlineClause: "Under the PIPA Enforcement Decree, please respond within ten (10) days of receipt",
         escalationClause: "file a complaint with the Personal Information Protection Commission (PIPC) and the Korea Internet & Security Agency (KISA)"
@@ -573,6 +639,21 @@
       }
     };
 
+    const HEALTH_JURISDICTION = {
+      label: "Washington My Health My Data Act (RCW 19.373) & Anthropic Consumer Health Data Privacy Policy (effective Jan 12, 2026)",
+      shortTag: "Washington MHMDA",
+      to: "privacy@anthropic.com",
+      cc: "dpo@anthropic.com",
+      controllerHtml: "<strong>Anthropic, PBC</strong><br/>548 Market St, PMB 90375, San Francisco, CA 94104, USA",
+      controllerLines: "  - Anthropic, PBC, 548 Market Street, PMB 90375, San Francisco, CA 94104, United States",
+      deadlineDays: 45,
+      deadlineLabel: "45 days (RCW 19.373.040(1)(g); one 45-day extension with notice)",
+      deadlineNote: "MHMDA: free up to twice annually; an appeal must be answered in writing within 45 days of receipt; enforced by the Washington Attorney General (RCW 19.373.090).",
+      regulator: "Washington State Attorney General (RCW 19.373.090)",
+      deadlineClause: "Under RCW 19.373.040(1)(g), you must comply without undue delay and in any event within forty-five (45) days of receipt of this request",
+      escalationClause: "appeal under RCW 19.373.040(1)(h) and, after that appeal, file a complaint with the Washington State Attorney General under the Consumer Protection Act, chapter 19.86 RCW (RCW 19.373.090)"
+    };
+
     const els = {
       jurisdiction: document.getElementById("jurisdiction"),
       mode: document.getElementById("mode"),
@@ -590,20 +671,47 @@
       subjectText: document.getElementById("subject-text"),
       bodyText: document.getElementById("body-text"),
       mailtoLink: document.getElementById("mailto-link"),
-      toast: document.getElementById("toast")
+      toast: document.getElementById("toast"),
+      tdUrls: document.getElementById("td-urls"),
+      tdPrompt: document.getElementById("td-prompt"),
+      tdResponse: document.getElementById("td-response"),
+      tdData: document.getElementById("td-data"),
+      hdApp: document.getElementById("hd-app"),
+      hdData: document.getElementById("hd-data"),
+      hdContext: document.getElementById("hd-context"),
+      trainingFields: document.getElementById("training-fields"),
+      healthFields: document.getElementById("health-fields"),
+      primaryEmailLabel: document.getElementById("primary-email-label"),
+      jurisdictionLabel: document.getElementById("jurisdiction-label")
     };
 
-    function addDaysISO(iso, days) {
+    function addDaysISO(iso, days, jurisdiction) {
       if (!iso) return "[DATE + STATUTORY DEADLINE]";
       const d = new Date(iso + "T00:00:00Z");
       if (Number.isNaN(d.getTime())) return "[DATE + STATUTORY DEADLINE]";
-      if (days === 30 && (els.jurisdiction.value === "uk_eu" || els.jurisdiction.value === "eu")) {
-        const next = new Date(d);
-        next.setUTCMonth(next.getUTCMonth() + 1);
-        return next.toISOString().slice(0, 10);
+      if (days === 30 && (jurisdiction === "uk_eu" || jurisdiction === "eu")) {
+        // One calendar month under GDPR Art. 12(3): clamp to the last day
+        // of the target month (e.g., 31 Jan -> 28/29 Feb) instead of overflowing.
+        const year = d.getUTCFullYear();
+        const month = d.getUTCMonth() + 1;
+        const lastDayOfTargetMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+        const day = Math.min(d.getUTCDate(), lastDayOfTargetMonth);
+        return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
       }
       d.setUTCDate(d.getUTCDate() + days);
       return d.toISOString().slice(0, 10);
+    }
+
+    function shortenForMailto(body, limit = 1800) {
+      if (body.length <= limit) return body;
+      let cut = body.slice(0, limit);
+      const lineBreak = cut.lastIndexOf("\n");
+      if (lineBreak > limit * 0.5) {
+        cut = cut.slice(0, lineBreak);
+      } else {
+        cut = cut.slice(0, cut.lastIndexOf(" "));
+      }
+      return `${cut}\n\n[Shortened for the mailto link — use 'Copy Full Notice' in the generator for the complete text.]`;
     }
 
     function valOr(el, fallback) {
@@ -611,9 +719,135 @@
       return v || fallback;
     }
 
+    // Non-user / training-data request. Sources: Anthropic's Non-User Privacy
+    // Policy (effective July 8, 2026), Section 5; and Anthropic's privacy-rights
+    // article on training data (July 8, 2026), which asks requesters for their
+    // name, email address, screenshots or details of the response, the prompt
+    // used and the URLs referenced.
+    function buildTrainingNotice(j, { name, primary, reply, dateStr, dueStr }) {
+      const urls = valOr(els.tdUrls, "[URL(S) OR DATASET(S) CONCERNED - OR DELETE LINE]");
+      const prompt = valOr(els.tdPrompt, "[THE PROMPT USED - OR DELETE LINE]");
+      const response = valOr(els.tdResponse, "[DETAILS OF THE RESPONSE THAT SHOWS YOUR PERSONAL DATA - SCREENSHOTS ATTACHED]");
+      const data = valOr(els.tdData, "[DESCRIBE THE PERSONAL DATA CONCERNED]");
+      const account = els.extraEmails.value.trim();
+      const accountLine = account ? `\nClaude account, if relevant: ${account}` : "";
+      const body = `To: Anthropic Privacy Team (${j.to})
+CC: Data Protection Officer (${j.cc})
+Controller(s):
+${j.controllerLines}
+
+Date: ${dateStr}
+From: ${name} <${primary}>
+
+Dear Privacy Team and Data Protection Officer,
+
+I am writing about personal data relating to me that may be held in the material Anthropic uses to develop and train its AI models, or that Claude has reproduced in an output. I make this request under Anthropic's Non-User Privacy Policy (effective July 8, 2026), Section 5, and under ${j.trainingCite || j.lawCitation}.${accountLine}
+
+1. WHAT THIS REQUEST REFERS TO
+  - Source URL(s) or dataset(s): ${urls}
+  - Prompt used: ${prompt}
+  - Response that shows my personal data: ${response}
+  - The personal data concerned: ${data}
+
+2. INFORMATION REQUESTED
+Please provide in writing:
+  (a) whether personal data relating to me was obtained from the source(s) named above, or is otherwise processed in developing, training or evaluating Claude's models;
+  (b) the source from which that personal data originated, and whether it came from publicly accessible sources;
+  (c) the purposes of the processing and the legal basis relied on, including the legitimate interests pursued where processing is based on legitimate interests (Non-User Privacy Policy, Section 6);
+  (d) the categories of personal data and the categories of recipients to whom it has been disclosed (Non-User Privacy Policy, Section 7);
+  (e) the retention period for that personal data, or the criteria used to determine it (Non-User Privacy Policy, Section 9).
+
+3. REQUESTS
+  1. Rectification of any inaccurate personal data about me that Claude reproduces in an output.
+  2. Erasure of personal data relating to me from training and evaluation material used to develop future models, and from any stored copy of the output named above.
+  3. Cessation of the processing of my personal data for model development: I object to it to the extent it rests on legitimate interests, and I withdraw any consent to it.
+  4. Reasonable steps to prevent the output named above from being reproduced again.
+  5. Where I control the source named above, confirmation of what excludes that source from future training crawls.
+
+4. IF YOU DECLINE ANY PART
+You explain that you "do not link it to a specific individual" and that "Models do not store text like a database". Please answer each point in sections 2 and 3 separately. For any refusal, state the specific ground relied on (for example, a claim that providing the information would involve a disproportionate effort), the measures taken to protect my rights under that ground, and the outcome for the source, prompt and response named above.
+
+5. DEADLINE AND COMPLAINTS
+${j.deadlineClause} (target deadline: ${dueStr}). Please acknowledge receipt with a case/reference number.
+
+If you do not respond in full, I reserve the right to ${j.escalationClause}.
+
+Yours faithfully,
+
+${name}
+Sent from: ${primary}
+Verified Reply Address: ${reply}`;
+      return {
+        subject: `FORMAL ${j.shortTag} NON-USER PRIVACY REQUEST: Training Data and Reproduced Output - ${name}`,
+        body, to: j.to, cc: j.cc
+      };
+    }
+
+    // Washington My Health My Data Act (RCW 19.373) request. Sources: RCW
+    // 19.373.010, .020, .030, .040, .070 and .090; Anthropic's Consumer Health
+    // Data Privacy Policy (effective January 12, 2026), Sections 1-4.
+    function buildHealthNotice(j, { name, primary, extra, reply, dateStr, dueStr }) {
+      const app = valOr(els.hdApp, "[APP, DEVICE, OR INTEGRATION - OR DELETE LINE]");
+      const data = valOr(els.hdData, "[CATEGORIES OF CONSUMER HEALTH DATA CONCERNED - OR 'ALL']");
+      const context = valOr(els.hdContext, "[CONVERSATION / DATE / DETAILS HELPING LOCATE THE DATA]");
+      const body = `To: Anthropic Privacy Team (${j.to})
+CC: Data Protection Officer (${j.cc})
+Controller: ${j.controllerLines.trim().replace(/^-\s*/, "")}
+
+Date: ${dateStr}
+From: ${name} <${primary}>
+
+Dear Privacy Team and Data Protection Officer,
+
+I am a Washington consumer submitting a request under the Washington My Health My Data Act, chapter 19.373 RCW (MHMDA), and Anthropic's Consumer Health Data Privacy Policy (effective January 12, 2026). This request concerns "consumer health data" about me as defined in RCW 19.373.010(8), including data I provided directly to Claude.ai or through an integration between Claude.ai and a third-party health application or device.
+
+1. CONSUMER & VERIFICATION DETAILS
+  - Full Name: ${name}
+  - State of Residence: Washington (or consumer health data collected in Washington)
+  - Primary Account Email: ${primary}
+  - Additional Associated Emails (if any): ${extra}
+  - Connected health app / device / integration: ${app}
+  - Consumer health data concerned: ${data}
+  - Conversation / date / other locating details: ${context}
+  - Verified Reply & Delivery Email: ${reply}
+
+2. RIGHTS EXERCISED UNDER RCW 19.373.040
+  1. RIGHT TO CONFIRM & ACCESS (RCW 19.373.040(1)(a)): Confirm whether Anthropic, PBC is collecting, sharing, or selling consumer health data concerning me, and provide access to that data, including a list of all third parties and affiliates with whom Anthropic has shared or sold my consumer health data and an active email address or other online mechanism I can use to contact each of them.
+  2. RIGHT TO WITHDRAW CONSENT (RCW 19.373.040(1)(b)): Withdraw any consent I have given to Anthropic's collection and sharing of my consumer health data, including any consent tied to a connected third-party health integration. Please confirm when that withdrawal takes effect and whether I must also disconnect the integration in Settings.
+  3. RIGHT TO DELETE (RCW 19.373.040(1)(c)): Delete all consumer health data concerning me from Anthropic's records, including from all parts of its network and its archived or backup systems. If deletion from archived or backup systems is delayed to enable restoration, the delay may not exceed six months from authentication of this deletion request (RCW 19.373.040(1)(c)(iii)). Please notify all affiliates, processors, contractors, and other third parties with whom Anthropic has shared my consumer health data of this deletion request, and confirm those notifications in writing.
+
+3. CONSUMER HEALTH DATA PRIVACY POLICY DISCLOSURES (RCW 19.373.020)
+Please provide in writing:
+  (a) the categories of consumer health data collected about me and the purpose for which each is collected, including how it is used;
+  (b) the categories of sources from which my consumer health data is collected;
+  (c) the categories of consumer health data that Anthropic shares (or sells), and a list of the categories of third parties and specific affiliates with whom it shares or has shared my consumer health data;
+  (d) whether Anthropic has sold my consumer health data, and if so, the valid authorization relied upon (RCW 19.373.070), and confirmation that Anthropic has not collected, used, or shared additional categories of consumer health data or additional purposes beyond those disclosed without my affirmative consent (RCW 19.373.020(1)(c)-(d));
+  (e) the retention period for each category, or the criteria used to determine it.
+
+4. TIMELINE, AUTHENTICATION, NON-DISCRIMINATION & APPEAL (RCW 19.373.040)
+  - ${j.deadlineClause} (target deadline: ${dueStr}). If you extend the response period once by up to forty-five (45) additional days because of complexity or the number of my requests, you must inform me of the extension within the initial 45-day period together with the reason (RCW 19.373.040(1)(g)).
+  - Information provided in response to this request is free of charge up to twice annually per consumer unless the request is manifestly unfounded, excessive, or repetitive; you bear the burden of demonstrating that (RCW 19.373.040(1)(f)). You may not require me to create a new account to exercise these rights (RCW 19.373.040(1)(d)), and you may not discriminate against me for exercising them (RCW 19.373.030(1)(d)).
+  - If you refuse to take action on any part of this request, please provide written reasons and the conspicuously available appeal process. You must inform me in writing within forty-five (45) days of receipt of an appeal of any action taken or not taken, including written reasons. If the appeal is denied, please also provide the online mechanism or other method through which I may contact the Washington State Attorney General to submit a complaint (RCW 19.373.040(1)(h)).
+  - Please acknowledge receipt with a case/reference number.
+
+5. ENFORCEMENT
+MHMDA violations are enforceable by the Washington State Attorney General under the Consumer Protection Act, chapter 19.86 RCW (RCW 19.373.090). If this request is not fully answered within the applicable period or is refused without a lawful basis, I reserve the right to ${j.escalationClause}.
+
+Yours faithfully,
+
+${name}
+Sent from: ${primary}
+Verified Reply Address: ${reply}`;
+      return {
+        subject: `FORMAL ${j.shortTag} CONSUMER HEALTH DATA REQUEST: Confirm, Access, Delete & Withdraw Consent - ${name} (${primary})`,
+        body, to: j.to, cc: j.cc
+      };
+    }
+
     function buildNotice() {
-      const j = JURISDICTIONS[els.jurisdiction.value];
       const mode = els.mode.value;
+      const health = mode === "health";
+      const j = health ? HEALTH_JURISDICTION : JURISDICTIONS[els.jurisdiction.value];
       const scope = els.scope.value;
 
       const name = valOr(els.fullName, "[YOUR FULL NAME]");
@@ -622,12 +856,15 @@
       const handles = valOr(els.handles, "[USERNAMES / HANDLES / ORG IDS — OR 'None']");
       const reply = els.replyEmail.value.trim() || (els.primaryEmail.value.trim() || "[VERIFIED REPLY EMAIL ADDRESS]");
       const dateStr = els.reqDate.value || "[YYYY-MM-DD]";
-      const dueStr = els.reqDate.value ? addDaysISO(els.reqDate.value, j.deadlineDays) : `[DATE + ${j.deadlineLabel}]`;
+      const dueStr = els.reqDate.value ? addDaysISO(els.reqDate.value, j.deadlineDays, health ? "us" : els.jurisdiction.value) : `[DATE + ${j.deadlineLabel}]`;
 
       els.metaRecipients.innerHTML = `<strong>To:</strong> ${j.to}<br/><strong>CC:</strong> ${j.cc}`;
       els.metaController.innerHTML = j.controllerHtml;
-      els.metaDeadline.innerHTML = `${j.deadlineLabel}<br/>Target: <strong>${dueStr}</strong>`;
+      els.metaDeadline.innerHTML = `${j.deadlineLabel}<br/>Target: <strong>${dueStr}</strong>${j.deadlineNote ? "<br/>" + j.deadlineNote : ""}`;
       els.metaRegulator.textContent = j.regulator;
+
+      if (health) return buildHealthNotice(j, { name, primary, extra, reply, dateStr, dueStr });
+      if (mode === "training") return buildTrainingNotice(j, { name, primary, reply, dateStr, dueStr });
 
       const scopeText = {
         both: "both Consumer services (Claude.ai Free/Pro/Max, Claude Code) and Commercial/API/Enterprise services (Anthropic Console, API, Claude for Work/Enterprise) as well as Anthropic's Non-User Privacy Policy",
@@ -665,9 +902,9 @@ On [ORIGINAL DATE SENT], I submitted a formal statutory data protection notice f
 1. STATUTORY BREACH / FORMAL APPEAL (PRIVACY POLICY SECTION 4)
   - [ ] The statutory response deadline (${j.deadlineLabel}, expiring on [DEADLINE DATE]) passed without substantive fulfillment or a valid reasoned extension.
   - [ ] Pursuant to Section 4 of Anthropic's Privacy Policy, I formally APPEAL your refusal/partial denial dated [RESPONSE DATE].
-  - [ ] Your response was materially incomplete, omitting: [SPECIFY — e.g., Trust & Safety/moderation notes, Feedback-linked conversations, Persona KYC records, pseudonymised/re-identifiable data under Art. 4(5) GDPR, full sub-processor list, or written third-party erasure confirmation].
+  - [ ] Your response was materially incomplete, omitting: [SPECIFY — e.g., Trust & Safety/moderation notes, Feedback-linked conversations, Verification Data (including Persona records), pseudonymised/re-identifiable data under Art. 4(5) GDPR, full sub-processor list, or written third-party erasure confirmation].
   - [ ] You failed to honor my explicit sequencing instruction and deleted data before delivering my statutory access export.
-
+${j.controllerComplaint || ""}
 2. FINAL 7-DAY CURE WINDOW
 Please remedy this non-compliance in full within seven (7) calendar days by delivering:
   1. The complete, unredacted statutory access export and mandatory disclosures; and/or
@@ -711,10 +948,10 @@ IMPORTANT: I am NOT requesting account deletion at this time. Please preserve al
 ${mode === "full" ? "3" : "3"}. RIGHT OF ACCESS & DATA PORTABILITY (${j.accessCite})
 Please deliver, in a commonly used, structured, machine-readable format (e.g., JSON/CSV archive), ALL personal data processed about me across all Anthropic / Claude systems, specifically encompassing every category listed in Section 1 of Anthropic's Privacy Policy:
   1. Identity & Contact Data: Name, emails, phone numbers, indirect/internal user IDs (e.g., "USER12345"), usernames, profile images, organization/workspace memberships, and roles.
-  2. Identity & Age Verification Records: All KYC / age verification records and metadata, including records held with Persona (privacy@withpersona.com) or other verification vendors.
+  2. Verification Data: All age and identity verification records and metadata, including any image of a government-issued identity document and the information appearing on it, photo or video images, facial geometry templates (biometric data), and verification results, including records held with or transferred to Persona (privacy@withpersona.com) or other verification vendors.
   3. Inputs & Outputs: All conversations, prompts, responses, Claude Code / agentic sessions, uploaded files, attachments, artifacts, projects, connected services/MCP data, and dictation/audio recordings (if retained).
   4. Feedback & Linked Conversations: All thumbs-up/thumbs-down ratings, feedback submissions, and—as disclosed in Section 1 of Anthropic's Privacy Policy—all entire conversations stored as part of Feedback.
-  5. Study Participation & Communications: All survey/research study data (e.g., Anthropic Interviewer), support tickets, Live Chat logs, emails, and internal correspondence referencing me.
+  5. Study Participation & Communication Information: All survey/research study data (e.g., Anthropic Interviewer), Communication Information (my name, contact details, and the contents of messages I sent to Anthropic, including via its Help-site chatbot), support tickets, Live Chat logs, emails, and internal correspondence referencing me.
   6. Trust & Safety, Moderation & Enforcement Records: All policy/harm classifier flags, risk scores, warnings, suspensions, restrictions, appeal records, and human review notes.
      NOTE ON PSEUDONYMISED / "DISASSOCIATED" DATA (GDPR ART. 4(5) & RECITAL 26): Section 6 of Anthropic's Privacy Policy states that flagged Inputs/Outputs or Feedback may be "disassociated" from a user ID while retaining the capability to "re-identify the Inputs or Outputs to enforce our Terms of Service or Usage Policy." Data capable of re-identification is pseudonymised personal data—not anonymous data—and remains fully within scope of statutory access, objection, and erasure rights.
   7. Technical & Billing Data: IP addresses, device/browser telemetry, session logs, analytics, invoices, and subscription history.
@@ -723,10 +960,10 @@ Please deliver, in a commonly used, structured, machine-readable format (e.g., J
 Please also disclose in writing:
   (a) Specific purposes of processing and exact legal bases for each category;
   (b) Every specific recipient, affiliate, and sub-processor to whom my data has been or will be disclosed;
-  (c) Exact retention periods or objective retention criteria for each category;
+  (c) For each category, the retention period that applies and the date on which it ends. Anthropic publishes the following periods ("How long do you store my data?", July 1, 2026): deleted conversations are removed from back-end storage within 30 days; chats and coding sessions used to improve Claude may be kept in de-identified form for up to 5 years in model training pipelines; where a chat or session is flagged by automated trust and safety systems as violating the Usage Policy, inputs and outputs are kept for up to 2 years and trust and safety classification scores for up to 7 years; Feedback data is kept for 5 years. Please confirm which of these apply to my data, and the lawful basis for any longer retention;
   (d) Sources of any personal data not collected directly from me;
   (e) Existence and meaningful logic of any automated decision-making or profiling (including Trust & Safety / fraud scoring);
-  (f) Exact legal safeguards for international data transfers (e.g., adequacy decisions, EU Standard Contractual Clauses, UK IDTA/Addendum).
+  (f) Exact legal safeguards for international data transfers (e.g., adequacy decisions, EU Standard Contractual Clauses, UK IDTA/Addendum).${j.correctionCite ? `\nCORRECTION OF INACCURATE PERSONAL INFORMATION (${j.correctionCite}): Where the export or your records show inaccurate personal information about me, I request its correction as I direct; you must use commercially reasonable efforts to correct it, and I ask for written confirmation of each correction.` : ""}
 ` : "";
 
       const objectNum = mode === "erasure" ? "2" : "4";
@@ -735,25 +972,27 @@ ${objectNum}. IMMEDIATE OBJECTION, CONSENT WITHDRAWAL & RESTRICTION (${j.objectC
 Effective immediately:
   - I object to all processing of my personal data for AI model training, safety classifier training, model evaluation, product improvement, profiling, and direct marketing / targeted advertising.
   - I withdraw any optional consent previously given (including model training opt-in, audio/dictation sharing, feedback sharing, or connected health-app integrations).
-  - I require immediate restriction / suspension of non-essential processing pending full completion of this notice.
+  - I require immediate restriction / suspension of non-essential processing pending full completion of this notice.${j.objectExtra || ""}
 `;
 
       const erasureNum = mode === "erasure" ? "3" : "5";
       const erasureBlock = (mode === "full" || mode === "erasure") ? `
 ${erasureNum}. RIGHT TO ERASURE / "RIGHT TO BE FORGOTTEN" & TAKEDOWN (${j.erasureCite})
-${mode === "full" ? "Immediately upon delivering my complete statutory data export above, I formally invoke" : "I hereby formally invoke"} my Right to Erasure ("Right to be Forgotten") and demand permanent deletion and takedown of ALL personal data concerning me across all Anthropic systems, accounts, Inputs/Outputs, Feedback archives, Study Participation Data, Trust & Safety databases (including re-identifiable disassociated records), training/evaluation datasets, and Non-User Privacy Policy records, as well as remediation/suppression of any factually inaccurate Outputs relating to me.
+${mode === "full" ? "Immediately upon delivering my complete statutory data export above, I formally invoke" : "I hereby formally invoke"} my Right to Erasure ("Right to be Forgotten") and demand permanent deletion and takedown of ALL personal data concerning me across all Anthropic systems, accounts, Inputs/Outputs, Feedback archives, Study Participation Data, Trust & Safety databases (including re-identifiable disassociated records), the trust and safety classification scores kept for up to 7 years and the inputs and outputs kept for up to 2 years where a chat or session is flagged, and Feedback data kept for 5 years ("How long do you store my data?", July 1, 2026), training/evaluation datasets, and Non-User Privacy Policy records, as well as remediation/suppression of any factually inaccurate Outputs relating to me.
 
 If Anthropic claims any narrow statutory exemption under ${j.exemptionCite} (such as mandatory tax invoice retention), you must itemise in writing: (i) the exact data retained, (ii) the specific statutory provision relied upon, (iii) confirmation that it is strictly quarantined from operational, analytical, and training systems, and (iv) the exact purge date.
 
 ${Number(erasureNum) + 1}. NOTIFICATION TO THIRD PARTIES & SUB-PROCESSORS (${j.notifyCite})
-Please notify every recipient, processor, and sub-processor to whom my personal data has been disclosed—including identity verification vendor Persona (privacy@withpersona.com), billing/payment processors where permitted by law, cloud/infrastructure hosts, analytics vendors, and support platforms—of my restriction and erasure requests, and confirm those notifications in writing.
+Please notify every recipient, processor, and sub-processor to whom my personal data has been disclosed—including ${j.namedRecipients || "identity verification vendor Persona (privacy@withpersona.com)"}, billing/payment processors where permitted by law, cloud/infrastructure hosts, analytics vendors, and support platforms—of my restriction and erasure requests, and confirm those notifications in writing.
 ` : "";
 
       const closingNum = mode === "full" ? "7" : (mode === "dsar" ? "5" : "5");
+      // Article 12A(5) only concerns a request "under Article 15", so its sentence
+      // is printed for the modes that ask for access, never for erasure-only.
       const closingBlock = `
 ${closingNum}. STATUTORY DEADLINE & SUPERVISORY AUTHORITY NOTICE
 ${j.deadlineClause} (target deadline: ${dueStr}). Please acknowledge receipt promptly with a case/reference number.
-
+${j.clockNote ? j.clockNote + "\n" : ""}${(mode === "full" || mode === "dsar") && j.clarificationNote ? j.clarificationNote + "\n" : ""}
 If you fail to comply in full within the statutory period, refuse without valid legal justification, or improperly destroy personal data prior to fulfilling my access request, I reserve the right without further notice to ${j.escalationClause}.
 
 Yours faithfully,
@@ -775,10 +1014,20 @@ ${commercialClause}${sequencingBlock}${accessBlock}${objectBlock}${erasureBlock}
     }
 
     function update() {
+      const training = els.mode.value === "training";
+      const health = els.mode.value === "health";
+      els.trainingFields.hidden = !training;
+      els.healthFields.hidden = !health;
+      // The health request type is fixed to Washington MHMDA; say so next to the selector it ignores.
+      els.jurisdictionLabel.textContent = health ? "Jurisdiction / Law (fixed to Washington MHMDA for this request type)" : "Jurisdiction / Law";
+      els.primaryEmailLabel.textContent = training ? "Your email address (optional)" : "Primary Account Email (optional)";
+      els.primaryEmail.placeholder = training ? "[YOUR EMAIL ADDRESS]" : "[PRIMARY EMAIL ADDRESS]";
       const { subject, body, to, cc } = buildNotice();
       els.subjectText.textContent = subject;
       els.bodyText.textContent = body;
-      const mailto = `mailto:${encodeURIComponent(to)}?cc=${encodeURIComponent(cc)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.slice(0, 1800) + "\n\n[Note: If your mail client truncates long mailto bodies, use 'Copy Full Notice' instead.]")}`;
+      const toList = to.split(",").map(s => s.trim()).filter(Boolean).join(",");
+      const ccList = cc.split(",").map(s => s.trim()).filter(Boolean).join(",");
+      const mailto = `mailto:${toList}?cc=${ccList}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(shortenForMailto(body))}`;
       els.mailtoLink.href = mailto;
     }
 
@@ -797,7 +1046,7 @@ ${commercialClause}${sequencingBlock}${accessBlock}${objectBlock}${erasureBlock}
       setTimeout(() => { els.toast.textContent = ""; }, 2000);
     }
 
-    ["jurisdiction", "mode", "scope", "fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate"].forEach(k => {
+    ["jurisdiction", "mode", "scope", "fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate", "tdUrls", "tdPrompt", "tdResponse", "tdData", "hdApp", "hdData", "hdContext"].forEach(k => {
       els[k].addEventListener("input", update);
       els[k].addEventListener("change", update);
     });
@@ -810,12 +1059,14 @@ ${commercialClause}${sequencingBlock}${accessBlock}${objectBlock}${erasureBlock}
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `anthropic-privacy-request-${els.jurisdiction.value}-${els.mode.value}.txt`;
+      a.download = `anthropic-privacy-request-${els.mode.value === "health" ? "us-wa" : els.jurisdiction.value}-${els.mode.value}.txt`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
     });
     document.getElementById("reset-btn").addEventListener("click", () => {
-      ["fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate"].forEach(k => { els[k].value = ""; });
+      ["fullName", "primaryEmail", "extraEmails", "handles", "replyEmail", "reqDate", "tdUrls", "tdPrompt", "tdResponse", "tdData", "hdApp", "hdData", "hdContext"].forEach(k => { els[k].value = ""; });
       update();
     });
 
